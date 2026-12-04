@@ -199,9 +199,33 @@ class SupabaseClient
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_TIMEOUT        => 20,
         ]);
-        $result = curl_exec($ch);
+        $result   = curl_exec($ch);
+        $errno    = curl_errno($ch);
+        $err      = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
+
+        if ($result === false) {
+            throw new RuntimeException("cURL error ($errno): $err");
+        }
+
         $decoded = json_decode($result, true);
+
+        // JANGAN kembalikan body error Supabase sebagai "baris" — itu yang
+        // selama ini menutupi penyebab asli kegagalan login (mis. HTTP 401
+        // "Invalid API key" karena SECRET_SUPABASE_SERVICE_KEY salah /
+        // kedaluwarsa): pemanggil lalu membaca $rows[0] dari object error
+        // dan jatuh ke TypeError yang tidak menjelaskan apa-apa, sehingga
+        // halaman login hanya bisa menampilkan pesan generik "Gagal
+        // menghubungi database". Lempar seperti request() supaya pesan
+        // aslinya tercatat di error_log.
+        if ($httpCode >= 400) {
+            $msg = is_array($decoded)
+                ? ($decoded['message'] ?? $decoded['error'] ?? $result)
+                : $result;
+            throw new RuntimeException("Supabase error [{$httpCode}]: $msg");
+        }
+
         return is_array($decoded) ? $decoded : [];
     }
 

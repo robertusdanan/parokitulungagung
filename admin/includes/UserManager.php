@@ -77,7 +77,10 @@ class UserManager
             '',
             '*'
         );
-        if (empty($rows)) return null;
+        // readWhere() hanya mengembalikan list baris; kalau payload-nya
+        // bukan list (mis. object error yang lolos), jangan teruskan ke
+        // normalize() — gagal tertutup sebagai "tidak ketemu", bukan crash.
+        if (empty($rows) || !isset($rows[0]) || !is_array($rows[0])) return null;
         return $this->normalize($rows[0]);
     }
 
@@ -89,14 +92,14 @@ class UserManager
             '',
             '*'
         );
-        if (empty($rows)) return null;
+        if (empty($rows) || !isset($rows[0]) || !is_array($rows[0])) return null;
         return $this->normalize($rows[0]);
     }
 
     public function findById(string $id): ?array
     {
         $rows = $this->db->read($this->table, ['id' => $id]);
-        if (empty($rows)) return null;
+        if (empty($rows) || !isset($rows[0]) || !is_array($rows[0])) return null;
         return $this->normalize($rows[0]);
     }
 
@@ -199,6 +202,10 @@ class UserManager
 
         if (!$u) return null;
         if (($u['is_active'] ?? '1') !== '1') return null;
+        // Baris tanpa password_hash (mis. kolom tidak ikut ter-select)
+        // tidak boleh melempar TypeError di password_verify — gagal
+        // tertutup sebagai login salah, bukan error database.
+        if (empty($u['password_hash']) || !is_string($u['password_hash'])) return null;
         if (!password_verify($password, $u['password_hash'])) return null;
         return $u;
     }

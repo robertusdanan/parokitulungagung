@@ -94,7 +94,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Username/email atau password salah, atau akun tidak aktif.';
             }
         } catch (Throwable $e) {
-            $error = 'Gagal menghubungi database. Periksa konfigurasi Supabase.';
+            // Pesan untuk pengguna dibuat ramah & non-teknis (ini halaman
+            // login, bukan halaman teknisi); detail penyebab aslinya tetap
+            // tercatat di error_log server lewat baris di bawah ini.
+            $error = 'Maaf, sedang ada gangguan teknis. Silakan coba lagi nanti atau hubungi @komsosparokitulungagung.';
             error_log('[index.php] ' . $e->getMessage());
         }
     } else {
