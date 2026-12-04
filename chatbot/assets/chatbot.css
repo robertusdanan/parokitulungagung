@@ -1,7 +1,8 @@
 /*
  * chatbot.css — Paroki SMDTBA Tulungagung
  * Tema terang: panel putih soft #fdfbf7 | teks cokelat gelap #2b2115
- * Aksen: gold #c9a96e | gold gelap (teks kecil) #7a5f33 | dark #1a1208
+ * Header tetap cokelat gelap #1a1208 (judul krem #e8dcc8, status gold #c9a96e)
+ * Aksen: gold #c9a96e | gold gelap (teks kecil di area terang) #7a5f33
  */
 
 /* ── BUBBLE WRAPPER ─────────────────────────────────────── */
@@ -85,8 +86,8 @@
 
 /* ── HEADER ──────────────────────────────────────────────── */
 #cb-header {
-  background: #fbf6ec;
-  border-bottom: 1px solid #e0d3b3;
+  background: linear-gradient(135deg, #1a1208 0%, #2a1f0e 100%);
+  border-bottom: 1px solid #c9a96e44;
   padding: 14px 16px;
   display: flex;
   align-items: center;
@@ -106,7 +107,7 @@
   font-family: 'Cormorant Garamond', 'Georgia', serif;
   font-size: 14px;
   font-weight: 600;
-  color: #241a0c;
+  color: #e8dcc8;
   letter-spacing: .02em;
   white-space: nowrap;
   overflow: hidden;
@@ -115,7 +116,7 @@
 #cb-header-status {
   font-family: 'DM Sans', sans-serif;
   font-size: 11px;
-  color: #7a5f33;
+  color: #c9a96e;
   display: flex;
   align-items: center;
   gap: 5px;
