@@ -1385,9 +1385,35 @@ function _setTagsFromString(str) {
 // THUMBNAIL
 // ════════════════════════════════════════════════════════════════════
 
+// ── Pastikan ArtikelImagePicker termuat ─────────────────────────────
+// <script> statis di atas kadang gagal dimuat (cache/CDN), padahal file-nya
+// ada di server. Bila global belum ada saat tombol Foto diklik, muat ulang
+// script sekali dengan cache-buster; bila tetap gagal, beri tahu user
+// (jangan lempar ReferenceError tanpa pesan).
+let _aipLoadRetried = false;
+function ensureArtikelImagePicker(onReady) {
+  if (typeof window.ArtikelImagePicker !== 'undefined') { onReady(); return; }
+  if (_aipLoadRetried) {
+    toast('Pemilih gambar gagal dimuat', 'Coba muat ulang halaman (Ctrl+Shift+R).', 'error');
+    return;
+  }
+  _aipLoadRetried = true;
+  const s = document.createElement('script');
+  s.src = '/admin/js/artikel-image-picker.js?v=retry-' + Date.now();
+  s.onload = function () {
+    if (typeof window.ArtikelImagePicker !== 'undefined') onReady();
+    else toast('Pemilih gambar gagal dimuat', 'Coba muat ulang halaman (Ctrl+Shift+R).', 'error');
+  };
+  s.onerror = function () {
+    toast('Pemilih gambar gagal dimuat', 'Coba muat ulang halaman (Ctrl+Shift+R).', 'error');
+  };
+  document.head.appendChild(s);
+}
+
 // ── Buka Picker Gambar untuk Isi Konten ─────────────────────────────
 function openContentImagePicker() {
   const judul = (document.getElementById('fieldJudul')?.value || '').trim();
+  ensureArtikelImagePicker(function () {
   ArtikelImagePicker.open({
     type: 'content',
     judul: judul,
@@ -1418,10 +1444,12 @@ function openContentImagePicker() {
       }
     }
   });
+  });
 }
 
 function openThumbPicker() {
   const judul = (document.getElementById('fieldJudul')?.value || '').trim();
+  ensureArtikelImagePicker(function () {
   ArtikelImagePicker.open({
     type    : 'thumbnail',
     judul   : judul,
@@ -1429,6 +1457,7 @@ function openThumbPicker() {
       const p = ArtikelImagePicker._lastPreset || {};
       setThumb(url, filename, alt, ogUrl, p.orient || 'landscape', p.key || '', p.label || '', p.w || 0, p.h || 0);
     }
+  });
   });
 }
 function toCdnArticleUrl(url) {
