@@ -115,7 +115,7 @@ function authorHasOwnPhoto(?string $uid, ?string $username = null): bool
 }
 
 // ── Cache halaman penulis ────────────────────────────────────────────────
-$cacheKey = 'author_profile_v2_' . md5($slug);
+$cacheKey = 'author_profile_v3_' . md5($slug);
 $cached   = cache_get($cacheKey);
 
 $authorData     = null;
@@ -140,6 +140,7 @@ if ($cached !== null) {
                 'slug'         => $art['slug']         ?? '',
                 'menu'         => $menu,
                 'published_at' => $art['published_at'] ?? '',
+                'created_at'   => $art['created_at'] ?? '',
                 'thumbnail'    => $art['thumbnail']    ?? '',
             ];
         }
@@ -187,7 +188,7 @@ foreach ($authorArticles as $a) {
     $menuCounts[$a['menu']] = ($menuCounts[$a['menu']] ?? 0) + 1;
 }
 $latestArticle = !empty($authorArticles) ? $authorArticles[0] : null;
-$latestYear    = $latestArticle ? date('Y', strtotime($latestArticle['published_at'])) : date('Y');
+$latestYear    = $latestArticle ? date('Y', strtotime($latestArticle['created_at'] ?? $latestArticle['published_at'])) : date('Y');
 
 // ── SEO ──────────────────────────────────────────────────────────────────
 $seoDescBase = $authorData['name'] . ' adalah penulis artikel di Paroki Santa Maria Dengan Tidak Bernoda Asal (SMDTBA) Tulungagung.';
@@ -951,15 +952,17 @@ $extraCss = [];
     <?php
       $artUrl     = '/artikel/' . $art['menu'] . '/' . $art['slug'];
       $artTitle   = htmlspecialchars($art['judul'], ENT_QUOTES, 'UTF-8');
-      $artDate    = !empty($art['published_at']) ? SupabaseArticleManager::formatTanggal($art['published_at']) : '';
-      $artDateIso = !empty($art['published_at']) ? date('c', strtotime($art['published_at'])) : '';
+      // Tanggal tampil = tanggal artikel DITULIS (created_at), bukan tanggal publish.
+      $artDate    = !empty($art['created_at']) ? SupabaseArticleManager::formatTanggal($art['created_at']) : (!empty($art['published_at']) ? SupabaseArticleManager::formatTanggal($art['published_at']) : '');
+      $artDateIso = !empty($art['created_at']) ? date('c', strtotime($art['created_at'])) : (!empty($art['published_at']) ? date('c', strtotime($art['published_at'])) : '');
+      $artPubIso  = !empty($art['published_at']) ? date('c', strtotime($art['published_at'])) : '';
       $artCat     = htmlspecialchars($menuLabels[$art['menu']] ?? ucfirst($art['menu']), ENT_QUOTES, 'UTF-8');
     ?>
     <li class="pnl-item" data-menu="<?= $art['menu'] ?>"
         itemscope itemtype="https://schema.org/Article">
       <meta itemprop="author" content="<?= $authorName ?>">
       <link itemprop="author" href="<?= htmlspecialchars($authorUrl) ?>">
-      <?php if ($artDateIso): ?><meta itemprop="datePublished" content="<?= $artDateIso ?>"><?php endif; ?>
+      <?php if ($artPubIso): ?><meta itemprop="datePublished" content="<?= $artPubIso ?>"><?php endif; ?>
       <meta itemprop="headline" content="<?= $artTitle ?>">
 
       <a href="<?= htmlspecialchars($artUrl) ?>" class="pnl-card" itemprop="url">

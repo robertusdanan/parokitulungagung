@@ -287,7 +287,8 @@ if (!$art || ($art['status'] ?? '') !== 'published') {
 
 $label       = SupabaseArticleManager::MENU_LABELS[$menu];
 $artTags     = SupabaseArticleManager::tagsToArray($art['tags'] ?? '');
-$tanggal     = SupabaseArticleManager::formatTanggal($art['published_at'] ?? $art['created_at'] ?? '');
+// Tanggal tampil = tanggal artikel DITULIS (created_at), bukan tanggal dikonfirmasi/publish.
+$tanggal     = SupabaseArticleManager::formatTanggal($art['created_at'] ?? $art['published_at'] ?? '');
 $authorPhoto = getAuthorPhoto($art['penulis'] ?? '');
 $authorMeta  = function_exists('fetchAuthorUser') ? fetchAuthorUser($art['penulis'] ?? '') : [];
 $authorInitial = !empty($art['penulis']) ? strtoupper(substr($art['penulis'], 0, 1)) : '✝';
@@ -306,6 +307,7 @@ if (!empty($art['thumbnail'])) {
 
 $pubDate = !empty($art['published_at']) ? date('c', strtotime($art['published_at'])) : '';
 $modDate = !empty($art['updated_at'])   ? date('c', strtotime($art['updated_at']))   : $pubDate;
+$tanggalIso = !empty($art['created_at']) ? date('c', strtotime($art['created_at'])) : $pubDate;
 $listUrl = '/artikel/' . $menu;
 
 $seo = [
@@ -823,9 +825,9 @@ if (!empty($art['id'])) {
               <div class="art-author-card-meta-row">
                 <span class="art-author-card-meta-icon">📅</span>
                 <div>
-                  <div class="art-author-card-meta-label">Tanggal Terbit</div>
+                  <div class="art-author-card-meta-label">Tanggal Ditulis</div>
                   <div class="art-author-card-meta-value">
-                    <time datetime="<?= e($pubDate) ?>"><?= e($tanggal) ?></time>
+                    <time datetime="<?= e($tanggalIso) ?>"><?= e($tanggal) ?></time>
                   </div>
                 </div>
               </div>
@@ -940,9 +942,9 @@ if (!empty($art['id'])) {
               <?php if ($tanggal): ?>
               <div class="art-detail-meta-item" style="margin-left:auto;flex-direction:column;align-items:flex-end">
                 <div class="art-detail-meta-name">
-                  <time datetime="<?= e($pubDate) ?>"><?= e($tanggal) ?></time>
+                  <time datetime="<?= e($tanggalIso) ?>"><?= e($tanggal) ?></time>
                 </div>
-                <div class="art-detail-meta-role">Tanggal Publikasi</div>
+                <div class="art-detail-meta-role">Tanggal Ditulis</div>
               </div>
               <?php endif; ?>
             </div>
@@ -1331,7 +1333,7 @@ if (!empty($art['id'])) {
               <?php foreach ($related as $rel):
                 $relSlug  = $rel['slug'] ?? $rel['id'];
                 $relJudul = html_entity_decode($rel['judul'] ?? '', ENT_QUOTES|ENT_HTML5, 'UTF-8');
-                $relDate  = SupabaseArticleManager::formatTanggal($rel['published_at'] ?? $rel['created_at'] ?? '');
+                $relDate  = SupabaseArticleManager::formatTanggal($rel['created_at'] ?? $rel['published_at'] ?? '');
               ?>
               <a class="art-related-card" href="/artikel/<?= $menu ?>/<?= rawurlencode($relSlug) ?>">
                 <?php if (!empty($rel['thumbnail'])): ?>
@@ -1400,7 +1402,7 @@ if (!empty($art['id'])) {
             <?php foreach ($related as $rel):
               $relSlug  = $rel['slug'] ?? $rel['id'];
               $relJudul = html_entity_decode($rel['judul'] ?? '', ENT_QUOTES|ENT_HTML5, 'UTF-8');
-              $relDate  = SupabaseArticleManager::formatTanggal($rel['published_at'] ?? $rel['created_at'] ?? '');
+              $relDate  = SupabaseArticleManager::formatTanggal($rel['created_at'] ?? $rel['published_at'] ?? '');
             ?>
             <a class="art-sidebar-related-card" href="/artikel/<?= $menu ?>/<?= rawurlencode($relSlug) ?>">
               <?php if (!empty($rel['thumbnail'])): ?>

@@ -238,7 +238,7 @@ public function getAll(string $menu, bool $publishedOnly = false, array $select 
                 $this->table,
                 ['menu=eq.' . $menu, 'status=eq.published'],
                 'published_at.desc',
-                'judul,slug,penulis,thumbnail,published_at'
+                'judul,slug,penulis,thumbnail,published_at,created_at'
             );
             $all = is_array($all) ? $all : [];
         } else {
@@ -246,7 +246,7 @@ public function getAll(string $menu, bool $publishedOnly = false, array $select 
                  . '?menu=eq.' . urlencode($menu)
                  . '&status=eq.published'
                  . '&order=published_at.desc'
-                 . '&select=judul,slug,penulis,thumbnail,published_at'
+                 . '&select=judul,slug,penulis,thumbnail,published_at,created_at'
                  . '&limit=500';
             $all = $this->httpGet($url) ?? [];
         }

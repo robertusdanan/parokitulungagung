@@ -55,7 +55,7 @@ foreach (SupabaseArticleManager::MENUS as $__menuKey) {
     }
     $__lbl = SupabaseArticleManager::MENU_LABELS[$__menuKey];
     foreach ($__list as $__a) {
-        $__tgl = !empty($__a['published_at']) ? SupabaseArticleManager::formatTanggal($__a['published_at']) : (!empty($__a['created_at']) ? SupabaseArticleManager::formatTanggal($__a['created_at']) : '');
+        $__tgl = !empty($__a['created_at']) ? SupabaseArticleManager::formatTanggal($__a['created_at']) : (!empty($__a['published_at']) ? SupabaseArticleManager::formatTanggal($__a['published_at']) : '');
         $allArtikelSearch[] = [
             'judul'  => html_entity_decode($__a['judul'] ?? '', ENT_QUOTES|ENT_HTML5, 'UTF-8'),
             'tgl'    => $__tgl,
@@ -274,9 +274,11 @@ if (!empty($GLOBALS['__adminLoggedIn']) && !empty($GLOBALS['__adminUser'])) {
         $artThumb   = !empty($art['thumbnail']) ? artikelImageUrl($art['thumbnail']) : '';
         $artRingkas = trim(mb_substr(html_entity_decode(strip_tags($art['ringkasan'] ?? ''), ENT_QUOTES|ENT_HTML5, 'UTF-8'), 0, 120));
         $artJudul   = html_entity_decode($art['judul'] ?? '', ENT_QUOTES|ENT_HTML5, 'UTF-8');
-        $artTanggal = !empty($art['published_at'])
-            ? SupabaseArticleManager::formatTanggal($art['published_at'])
-            : (!empty($art['created_at']) ? SupabaseArticleManager::formatTanggal($art['created_at']) : '');
+        // Tanggal tampil = tanggal artikel DITULIS (created_at), bukan tanggal
+        // dikonfirmasi/publish (published_at).
+        $artTanggal = !empty($art['created_at'])
+            ? SupabaseArticleManager::formatTanggal($art['created_at'])
+            : (!empty($art['published_at']) ? SupabaseArticleManager::formatTanggal($art['published_at']) : '');
         $artSlug    = $art['slug'] ?? $art['id'];
         $artUrl     = '/artikel/' . $menu . '/' . rawurlencode($artSlug);
         $artTags    = SupabaseArticleManager::tagsToArray($art['tags'] ?? '');
@@ -309,7 +311,7 @@ if (!empty($GLOBALS['__adminLoggedIn']) && !empty($GLOBALS['__adminUser'])) {
             <?php if ($artTanggal): ?>
             <span class="art-pub-date">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <time datetime="<?= e($art['published_at'] ?? $art['created_at'] ?? '') ?>"><?= e($artTanggal) ?></time>
+              <time datetime="<?= e($art['created_at'] ?? $art['published_at'] ?? '') ?>"><?= e($artTanggal) ?></time>
             </span>
             <?php endif; ?>
             <?php if (!empty($art['penulis'])): ?>
