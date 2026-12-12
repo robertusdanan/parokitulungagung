@@ -1744,8 +1744,15 @@ async function copyLink() {
     return n.toLocaleString('id-ID');
   }
 
-  // Tampilkan view count di UI
+  // Tampilkan view count di UI - sembunyikan bila 0 (jangan tampilkan "0 kali")
   function showViewCount(count) {
+    const sBox0 = document.getElementById('sidebar-view-count');
+    const mBox0 = document.getElementById('mobile-view-count');
+    if (!count || count <= 0) {
+      if (sBox0) sBox0.style.display = 'none';
+      if (mBox0) mBox0.style.display = 'none';
+      return;
+    }
     const txt = fmtView(count);
     // Sidebar desktop
     const sNum = document.getElementById('sidebar-vc-num');
@@ -1772,29 +1779,7 @@ async function copyLink() {
     } catch(e) { /* silent fail */ }
   }
 
-  // Increment view count (sekali per sesi)
-  async function incrementView() {
-    if (sessionStorage.getItem(SESSION_KEY)) return; // sudah dihitung sesi ini
-    sessionStorage.setItem(SESSION_KEY, '1');
-    try {
-      await fetch(
-        SUPA_URL + '/rest/v1/articles?slug=eq.' + encodeURIComponent(SLUG) + '&menu=eq.' + encodeURIComponent(MENU) + '&status=eq.published',
-        {
-          method: 'PATCH',
-          headers: {
-            'apikey': SUPA_KEY,
-            'Authorization': 'Bearer ' + SUPA_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=minimal'
-          },
-          body: JSON.stringify({ view_count: '(view_count+1)' })
-        }
-      );
-    } catch(e) { /* silent fail */ }
-  }
-
-  // Jalankan setelah halaman load
-  // Gunakan raw PATCH dengan expression — fallback ke RPC jika gagal
+  // Jalankan setelah halaman load - increment via RPC increment_article_view
   async function trackView() {
     // Cek apakah kolom view_count ada (graceful degradation)
     await fetchViewCount();
