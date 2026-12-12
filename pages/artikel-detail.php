@@ -1731,7 +1731,10 @@ async function copyLink() {
 <script>
 (function() {
   const SUPA_URL  = 'https://rkzaathgygfjovrpdlqi.supabase.co';
-  const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJremFhdGhneWdmam92cnBkbHFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NzU4ODksImV4cCI6MjA4OTQ1MTg4OX0.soAwJ97mp9HbMolaNH1I3kGzTTha1lOOH8XkLBY-aiE';
+  // Pakai publishable key dari config (SUPABASE_ANON_KEY) - JANGAN hardcode JWT legacy:
+  // legacy key di atas dimatikan Supabase 10 Sep 2026 sehingga semua panggilan
+  // browser (fetch view + RPC increment) 401 dan kunjungan tidak pernah tercatat.
+  const SUPA_KEY  = '<?= htmlspecialchars(SUPABASE_ANON_KEY, ENT_QUOTES) ?>';
   const MENU      = '<?= addslashes($menu) ?>';
   const SLUG      = '<?= addslashes($slug) ?>';
   const SESSION_KEY = 'art_viewed_' + MENU + '_' + SLUG;
