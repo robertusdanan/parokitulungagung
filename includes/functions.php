@@ -667,6 +667,20 @@ function invalidateAllRelatedCaches(string $page, string $table = ''): void
         foreach (['berita', 'kronik', 'historia'] as $m) {
             $runtimeKeys[] = 'getAll_' . $m . '_1';
             $runtimeKeys[] = 'getAll_' . $m . '_0';
+            // Halaman daftar artikel (pages/artikel.php) memakai key sendiri
+            // 'artikel_list_{menu}_v1' - sebelumnya TIDAK PERNAH ikut dihapus,
+            // jadi artikel baru baru muncul setelah TTL 5 menit habis.
+            $runtimeKeys[] = 'artikel_list_' . $m . '_v1';
+            // Pencarian artikel chatbot (chatbot/api/articles.php).
+            $runtimeKeys[] = 'chatbot_art_' . $m;
+        }
+
+        // Sitemap artikel (cache/sitemap/sitemap-{menu}.xml, TTL 1 jam) -
+        // hapus supaya artikel baru langsung masuk sitemap (regenerasi
+        // otomatis saat sitemap berikutnya diminta).
+        $sitemapDir = rtrim($_SERVER['DOCUMENT_ROOT'] ?? dirname(__DIR__), '/') . '/cache/sitemap';
+        foreach (['berita', 'kronik', 'historia'] as $m) {
+            @unlink($sitemapDir . '/sitemap-' . $m . '.xml');
         }
     }
 
