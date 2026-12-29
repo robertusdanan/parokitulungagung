@@ -694,11 +694,11 @@ async function showFolderResults(query) {
          </div>`
       : '';
     dd.innerHTML = countLabel + matches.map(name => {
-      const hi = name.replace(
-        new RegExp('(' + escapeRegex(query) + ')', 'gi'),
+      const hi = escHtml(name).replace(
+        new RegExp('(' + escapeRegex(escHtml(query)) + ')', 'gi'),
         '<strong style="color:var(--accent)">$1</strong>'
       );
-      return `<div class="folder-dd-item" onmousedown="selectFolder(${JSON.stringify(name)})"
+      return `<div class="folder-dd-item" data-folder="${escHtml(name)}"
                    style="padding:9px 14px;font-size:13px;cursor:pointer;
                           border-bottom:1px solid var(--border);
                           display:flex;align-items:center;gap:9px;transition:background .12s"
@@ -738,6 +738,15 @@ function hideFolderDropdown() {
   document.getElementById('folderDropdown').style.display = 'none';
   folderDropdownVisible = false;
 }
+
+// Event delegation: satu listener mousedown untuk semua .folder-dd-item, aman untuk
+// nama folder yang mengandung tanda kutip/apostrof. Handler inline dengan
+// JSON.stringify merusak atribut HTML sehingga klik tidak pernah mengisi field.
+document.getElementById('folderDropdown').addEventListener('mousedown', function (e) {
+  const item = e.target.closest('.folder-dd-item');
+  if (!item) return;
+  selectFolder(item.dataset.folder);
+});
 
 // ── Init ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function() {
