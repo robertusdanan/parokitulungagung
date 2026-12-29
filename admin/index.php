@@ -27,7 +27,7 @@ $expired = isset($_GET['expired']);
 // ── Jalur login ───────────────────────────────────────────────────────
 // admin : role admin/superadmin, wajib verifikasi Turnstile.
 // umat  : role umat, tanpa Turnstile, dilengkapi tombol daftar akun.
-// Kosong: tampilkan pilihan jalur (atau jalur terakhir dari browser).
+// Kosong: tampilkan halaman pilihan jalur.
 $jalur = $_POST['jalur'] ?? $_GET['jalur'] ?? '';
 if (!in_array($jalur, ['admin', 'umat'], true)) $jalur = '';
 $errorJalurTujuan = ''; // jalur tujuan tombol pengalih pada pesan salah jalur
@@ -355,10 +355,6 @@ function showView(name, focusIt) {
     document.getElementById(id).style.display = v === name ? '' : 'none';
   });
   document.getElementById('loginSubtitle').textContent = subtitles[name];
-  try {
-    if (name === 'chooser') localStorage.removeItem('paroki_login_jalur');
-    else localStorage.setItem('paroki_login_jalur', name);
-  } catch (e) { /* localStorage tidak tersedia, abaikan */ }
   if (name === 'admin') renderTurnstile();
   if (focusIt !== false && (name === 'admin' || name === 'umat')) {
     var u = document.getElementById(name + 'Username');
@@ -429,17 +425,11 @@ loginBtn.addEventListener('click', function (e) {
   // state 'success': biarkan submit form berjalan normal
 });
 
-/* Tampilan awal: jalur dari server (hasil POST / tautan ?jalur=)
-   didahulukan, selain itu jalur terakhir pilihan pengguna. */
+/* Tampilan awal selalu halaman pilihan jalur, kecuali tautan
+   membawa parameter jalur (mis. setelah pendaftaran akun umat)
+   atau halaman hasil kiriman form yang gagal. */
 (function initView() {
-  if (serverJalur) {
-    try { localStorage.setItem('paroki_login_jalur', serverJalur); } catch (e) {}
-    if (serverJalur === 'admin') renderTurnstile();
-    return;
-  }
-  var saved = null;
-  try { saved = localStorage.getItem('paroki_login_jalur'); } catch (e) {}
-  if (saved === 'admin' || saved === 'umat') showView(saved, false);
+  if (serverJalur === 'admin') renderTurnstile();
 })();
 </script>
 </body>
