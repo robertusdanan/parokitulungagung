@@ -419,8 +419,8 @@ adminHeader('SEO Generator', 'seo', $user);
    SEO Generator Multi-Sumber — Client Script
 ══════════════════════════════════════════════════════ */
 
-const API_IMAGES  = '/dashboard/api/seo-images.php';
-const API_ARTIKEL = '/dashboard/api/seo-artikel.php';
+const API_IMAGES  = '/dashboard/api/seo-images';
+const API_ARTIKEL = '/dashboard/api/seo-artikel';
 
 // State
 let currentSection  = 'galeri';

@@ -822,7 +822,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ── Load stats semua folder ───────────────────────────────────────────────
 async function loadStats() {
-  const res = await apiPost('/dashboard/api/media.php', { action: 'stats' });
+  const res = await apiPost('/dashboard/api/media', { action: 'stats' });
   if (!res.success) return;
   folderStats = res.data;
   Object.entries(res.data).forEach(([key, info]) => {
@@ -927,7 +927,7 @@ function switchTab(tab) {
 
 // ── Load OG badge stats (background, tanpa spinner) ───────────────────────
 async function loadOGStats() {
-  const res = await apiPost('/dashboard/api/media.php', { action: 'list_og' });
+  const res = await apiPost('/dashboard/api/media', { action: 'list_og' });
   if (!res.success) return;
   const pending = res.total - res.has_og;
   const badge   = document.getElementById('ogBadgePending');
@@ -941,7 +941,7 @@ async function loadOGList() {
   document.getElementById('ogGrid').style.display    = 'none';
   document.getElementById('ogEmpty').style.display   = 'none';
 
-  const res = await apiPost('/dashboard/api/media.php', { action: 'list_og' });
+  const res = await apiPost('/dashboard/api/media', { action: 'list_og' });
   document.getElementById('ogLoading').style.display = 'none';
 
   if (!res.success) { toast('Error', res.error, 'error'); return; }
@@ -1023,7 +1023,7 @@ function renderOGGrid(items) {
 async function ogConvertOne(name, idx) {
   if (!CAN_CREATE && !CAN_EDIT) return;
   showProgress('Mengonversi ' + name + ' → JPG 1200×630...');
-  const res = await apiPost('/dashboard/api/media.php', { action: 'convert_og', name });
+  const res = await apiPost('/dashboard/api/media', { action: 'convert_og', name });
   hideProgress();
   if (res.success) {
     toast('Berhasil', `${name} → ${res.og_name} (${res.og_kb}KB)`, 'success');
@@ -1058,7 +1058,7 @@ async function ogBulkConvert(selectedOnly) {
       showProgress('Mengonversi... Harap tunggu.');
       const payload = { action: 'bulk_convert_og' };
       if (selectedOnly) payload.names = names;
-      const res = await apiPost('/dashboard/api/media.php', payload);
+      const res = await apiPost('/dashboard/api/media', payload);
       hideProgress();
       if (res.success) {
         const r = res.results;
@@ -1075,7 +1075,7 @@ async function ogBulkConvert(selectedOnly) {
 async function ogDeleteOne(ogName, idx) {
   if (!CAN_DELETE) return;
   confirmDialog('Hapus OG?', `File "${ogName}" di Cloudflare R2 (ogpreview/) akan dihapus. Gambar asli tidak terpengaruh.`, async () => {
-    const res = await apiPost('/dashboard/api/media.php', { action: 'delete_og', og_name: ogName });
+    const res = await apiPost('/dashboard/api/media', { action: 'delete_og', og_name: ogName });
     if (res.success) {
       toast('Berhasil', 'File OG dihapus', 'success');
       await loadOGList();
@@ -1123,7 +1123,7 @@ async function loadFiles() {
   // "Thumbnail" (galeri) — dibaca dari R2 (_thumbnails/galeri/), bukan lagi
   // dari folder lokal /public/galeri yang sudah tidak dipakai.
   if (currentFolder === 'r2galeri') {
-    const res = await apiPost('/dashboard/api/list_galeri_media.php', {});
+    const res = await apiPost('/dashboard/api/list_galeri_media', {});
     document.getElementById('mediaLoading').style.display = 'none';
     if (!res.success) { toast('Error', res.error || 'Gagal memuat thumbnail dari R2', 'error'); return; }
 
@@ -1155,7 +1155,7 @@ async function loadFiles() {
     return;
   }
 
-  const res = await apiPost('/dashboard/api/media.php', { action: 'list', folder: currentFolder });
+  const res = await apiPost('/dashboard/api/media', { action: 'list', folder: currentFolder });
   document.getElementById('mediaLoading').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
 
@@ -1262,7 +1262,7 @@ async function uploadFiles(files) {
     for (const file of files) {
       const fd = new FormData(); fd.append('file', file); fd.append('folder', currentFolder);
       try {
-        const res = await fetch('/dashboard/api/upload_media.php', { method:'POST', body:fd });
+        const res = await fetch('/dashboard/api/upload_media', { method:'POST', body:fd });
         const d   = await res.json();
         if (d.success) ok++; else fail++;
       } catch(e) { fail++; }
@@ -1280,7 +1280,7 @@ async function uploadFiles(files) {
 async function compressFile(name) {
   if (!CAN_EDIT || currentFolder === 'r2galeri') return;
   showProgress('Mengkompress ' + name + '...');
-  const res = await apiPost('/dashboard/api/media.php', { action:'compress', folder:currentFolder, name });
+  const res = await apiPost('/dashboard/api/media', { action:'compress', folder:currentFolder, name });
   hideProgress();
   if (res.success) {
     toast('Berhasil', `${name} → ${res.new_name} (${res.orig_kb}KB → ${res.new_kb}KB, -${res.saved_pct}%)`, 'success');
@@ -1296,7 +1296,7 @@ async function bulkCompress() {
     `${pending} file akan dikompress ke WebP. File yang sudah dikompress akan dilewati.`,
     async () => {
       showProgress('Mengkompress semua file...');
-      const res = await apiPost('/dashboard/api/media.php', { action:'bulk_compress', folder:currentFolder });
+      const res = await apiPost('/dashboard/api/media', { action:'bulk_compress', folder:currentFolder });
       hideProgress();
       if (res.success) {
         const r = res.results || {};
@@ -1369,7 +1369,7 @@ async function submitRename() {
   const oldN = document.getElementById('renameOldName').value;
   const newN = document.getElementById('renameNewName').value.trim();
   if (!newN || newN === oldN) { closeModal('renameModal'); return; }
-  const res = await apiPost('/dashboard/api/media.php', { action:'rename', folder:currentFolder, old_name:oldN, new_name:newN });
+  const res = await apiPost('/dashboard/api/media', { action:'rename', folder:currentFolder, old_name:oldN, new_name:newN });
   if (res.success) { toast('Berhasil', 'File diubah namanya', 'success'); closeModal('renameModal'); await loadFiles(); }
   else toast('Error', res.error, 'error');
 }
@@ -1385,7 +1385,7 @@ async function deleteFile(name) {
     confirmDialog('Hapus Thumbnail?',
       `"${name}" akan dihapus permanen dari R2.<br><small style="color:var(--text-muted)">Pastikan thumbnail ini sudah tidak dipakai oleh entri galeri manapun.</small>`,
       async () => {
-        const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'delete_file', key: file.r2key });
+        const res = await apiPost('/dashboard/api/r2_manager', { action: 'delete_file', key: file.r2key });
         if (res.success) { toast('Berhasil', 'Thumbnail dihapus dari R2', 'success'); await loadFiles(); }
         else toast('Error', res.error, 'error');
       }
@@ -1393,7 +1393,7 @@ async function deleteFile(name) {
     return;
   }
   confirmDialog('Hapus File?', `"${name}" akan dihapus permanen.`, async () => {
-    const res = await apiPost('/dashboard/api/media.php', { action:'delete', folder:currentFolder, name });
+    const res = await apiPost('/dashboard/api/media', { action:'delete', folder:currentFolder, name });
     if (res.success) { toast('Berhasil', 'File dihapus', 'success'); await loadFiles(); loadStats(); }
     else toast('Error', res.error, 'error');
   });
@@ -1450,7 +1450,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // ── "Thumbnail" (galeri) — cuma isi angka meta sidebar, tanpa pindah panel.
 //    Data lengkapnya baru diambil oleh loadFiles() saat folder ini dipilih.
 async function loadR2GaleriMeta() {
-  const res = await apiPost('/dashboard/api/list_galeri_media.php', {});
+  const res = await apiPost('/dashboard/api/list_galeri_media', {});
   if (!res.success) return;
   const metaEl = document.getElementById('meta-r2galeri');
   if (metaEl) metaEl.textContent = (res.count ?? (res.files || []).length) + ' file';
@@ -1675,7 +1675,7 @@ function uploadVideoDirectPresigned(fileEntry, folderName, onProgress) {
       const fd = new FormData();
       fd.append('folder', folderName);
       fd.append('relpath', fileEntry.relpath);
-      const res = await fetch('/dashboard/api/r2_get_presigned_url.php', { method: 'POST', body: fd });
+      const res = await fetch('/dashboard/api/r2_get_presigned_url', { method: 'POST', body: fd });
       const info = await res.json();
 
       if (!info.success || !info.presigned_url) {
@@ -1743,7 +1743,7 @@ async function uploadOneR2File(fileEntry, folderName, skipExisting, onProgress) 
 
   return new Promise(function (resolve) {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/dashboard/api/r2_folder_upload.php', true);
+    xhr.open('POST', '/dashboard/api/r2_folder_upload', true);
 
     let lastLoaded = 0;
     let lastTime = Date.now();
@@ -1895,7 +1895,7 @@ async function runR2Upload(folderName, fileEntries) {
   if (queuedVideos > 0) {
     showR2Progress(`Menyiapkan kompresi ${queuedVideos} video...`, total, total);
     try {
-      const rb = await fetch('/dashboard/api/r2_video_batch_dispatch.php', {
+      const rb = await fetch('/dashboard/api/r2_video_batch_dispatch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'folder=' + encodeURIComponent(folderName)
@@ -2039,7 +2039,7 @@ async function loadR2Albums(force) {
   if (gridEl)    gridEl.style.display = 'none';
   if (emptyEl)   emptyEl.style.display = 'none';
 
-  const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'list_album_names', force: r2ForceRefresh });
+  const res = await apiPost('/dashboard/api/r2_manager', { action: 'list_album_names', force: r2ForceRefresh });
   if (loadingEl) loadingEl.style.display = 'none';
   if (!res.success) { if (gridEl) toast('Error', res.error || 'Gagal memuat daftar album R2', 'error'); return; }
 
@@ -2102,7 +2102,7 @@ async function renderR2AlbumsPage() {
   if (!needStats.length) return;
 
   const requestedPage = r2AlbumsPage; // jaga-jaga kalau user keburu pindah halaman lagi
-  const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'album_stats', folders: needStats, force: r2ForceRefresh });
+  const res = await apiPost('/dashboard/api/r2_manager', { action: 'album_stats', folders: needStats, force: r2ForceRefresh });
   r2ForceRefresh = false; // force cuma berlaku 1x muat sesaat setelah klik Refresh, bukan utk pindah halaman berikutnya
   if (!res.success) return; // biarkan tetap "Memuat…" — tidak fatal, tidak menghentikan apa pun
 
@@ -2169,7 +2169,7 @@ async function openR2Album(name) {
   const emptyEl   = document.getElementById('r2FilesEmpty');
   loadingEl.style.display = 'block'; gridEl.style.display = 'none'; emptyEl.style.display = 'none';
 
-  const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'list_files', folder: name });
+  const res = await apiPost('/dashboard/api/r2_manager', { action: 'list_files', folder: name });
   loadingEl.style.display = 'none';
   if (!res.success) { toast('Error', res.error || 'Gagal memuat isi album', 'error'); return; }
 
@@ -2220,7 +2220,7 @@ async function deleteR2File(key) {
     return;
   }
   confirmDialog('Hapus File?', `File di R2:<br><code>${escHtml(key)}</code><br>akan dihapus permanen.`, async function () {
-    const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'delete_file', key: key });
+    const res = await apiPost('/dashboard/api/r2_manager', { action: 'delete_file', key: key });
     if (res.success) {
       toast('Berhasil', 'File dihapus dari R2', 'success');
       if (r2CurrentAlbum) openR2Album(r2CurrentAlbum);
@@ -2237,7 +2237,7 @@ async function deleteR2Album() {
   confirmDialog('Hapus Seluruh Album?',
     `Album "<strong>${escHtml(r2CurrentAlbum)}</strong>" beserta SEMUA file di dalamnya akan dihapus permanen dari R2. Tindakan ini tidak bisa dibatalkan.`,
     async function () {
-      const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'delete_album', folder: r2CurrentAlbum });
+      const res = await apiPost('/dashboard/api/r2_manager', { action: 'delete_album', folder: r2CurrentAlbum });
       if (res.success) { toast('Berhasil', `Album dihapus (${res.deleted} file)`, 'success'); backToR2Albums(); }
       else toast('Error', res.error || 'Gagal menghapus album', 'error');
     }

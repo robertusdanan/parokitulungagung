@@ -302,7 +302,7 @@ adminHeader('SEO Generator — Artikel', 'seo', $user);
 <div class="page-header">
   <div class="page-header-left">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-      <a href="/dashboard/pages/seo.php" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card2);transition:all .15s"
+      <a href="/dashboard/seo" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card2);transition:all .15s"
          onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
         SEO Generator
@@ -416,7 +416,7 @@ adminHeader('SEO Generator — Artikel', 'seo', $user);
 /* ══════════════════════════════════════════════════════
    SEO Generator — Client Script
 ══════════════════════════════════════════════════════ */
-const API = '/dashboard/api/seo-artikel.php';
+const API = '/dashboard/api/seo-artikel';
 
 let allArticles  = [];
 let currentFilter = 'all';

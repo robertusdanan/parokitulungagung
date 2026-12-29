@@ -110,9 +110,9 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap">
   </noscript>
   <link rel="icon" href="/favicon.ico?v=2">
-  <link rel="stylesheet" href="/dashboard/css/admin.css?v=3">
-  <script src="/dashboard/js/admin.js?v=3"></script>
-  <script src="/dashboard/js/foto-picker.js?v=3"></script>
+  <link rel="stylesheet" href="/dashboard/css/admin.css?v=4">
+  <script src="/dashboard/js/admin.js?v=4"></script>
+  <script src="/dashboard/js/foto-picker.js?v=4"></script>
   <script>
     window.PAGE_ACTIONS = <?= json_encode($pageActionsJs) ?>;
     // URL CDN untuk foto person (R2). Default fallback: /person/<file> (relatif)
@@ -142,7 +142,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
     <nav class="sidebar-nav">
       <!-- ── Menu Utama ── -->
       <div class="nav-section-label">Menu</div>
-      <a href="/dashboard/dashboard.php" class="nav-item <?= $activePage === 'dashboard' ? 'active' : '' ?>">
+      <a href="/dashboard/" class="nav-item <?= $activePage === 'dashboard' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         Dashboard
       </a>
@@ -169,7 +169,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
           if (empty($pgActions)) $pgActions = ['view'];
           $isViewOnly = (count($pgActions) === 1 && in_array('view', $pgActions));
       ?>
-      <a href="/dashboard/pages/<?= e($pg) ?>.php" class="nav-item <?= $activePage === $pg ? 'active' : '' ?>">
+      <a href="/dashboard/<?= e(str_replace('_', '-', $pg)) ?>" class="nav-item <?= $activePage === $pg ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><?= $dataIcons[$pg] ?? '' ?></svg>
         <?= e($pages[$pg]) ?>
         <?php if ($isViewOnly && !$isSuperadmin): ?>
@@ -184,7 +184,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       <?php if (!empty($visibleArtikelPages)): ?>
       <div class="nav-section-label">Artikel</div>
       <?php $artikelActive = in_array($activePage, ARTIKEL_PAGES) || $activePage === 'artikel'; ?>
-      <a href="/dashboard/pages/artikel.php" class="nav-item <?= $artikelActive ? 'active' : '' ?>">
+      <a href="/dashboard/artikel" class="nav-item <?= $artikelActive ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
         </svg>
@@ -200,7 +200,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       <div class="nav-section-label">Sistem</div>
 
       <?php if ($canSeeMaster): ?>
-      <a href="/dashboard/pages/master.php" class="nav-item <?= $activePage === 'master' ? 'active' : '' ?>">
+      <a href="/dashboard/master" class="nav-item <?= $activePage === 'master' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
         </svg>
@@ -210,7 +210,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       <?php endif; ?>
 
       <?php if ($canSeeMedia): ?>
-      <a href="/dashboard/pages/media.php" class="nav-item <?= $activePage === 'media' ? 'active' : '' ?>">
+      <a href="/dashboard/media" class="nav-item <?= $activePage === 'media' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
         </svg>
@@ -219,20 +219,20 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       <?php endif; ?>
 
       <?php if ($isSuperadmin): ?>
-      <a href="/dashboard/users.php" class="nav-item <?= $activePage === 'users' ? 'active' : '' ?>">
+      <a href="/dashboard/pengguna" class="nav-item <?= $activePage === 'users' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         Manajemen User
       </a>
-      <a href="/dashboard/activity.php" class="nav-item <?= $activePage === 'activity' ? 'active' : '' ?>">
+      <a href="/dashboard/aktivitas" class="nav-item <?= $activePage === 'activity' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Log Aktivitas
       </a>
-      <a href="/dashboard/pages/seo.php" class="nav-item <?= in_array($activePage, ['seo','seo-artikel']) ? 'active' : '' ?>">
+      <a href="/dashboard/seo" class="nav-item <?= in_array($activePage, ['seo','seo-artikel']) ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
         SEO Generator
         <span class="badge badge-gold" style="font-size:9px;margin-left:auto;padding:2px 6px">✦ AI</span>
       </a>
-      <a href="/dashboard/pages/cache.php" class="nav-item <?= $activePage === 'cache' ? 'active' : '' ?>">
+      <a href="/dashboard/cache" class="nav-item <?= $activePage === 'cache' ? 'active' : '' ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
         Cache
       </a>
@@ -246,7 +246,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       $profilFotoPath = resolveAdminFotoUrl($user['id'] ?? null, $user['username'] ?? null);
       $hasOwnPhoto    = userHasProfilePhoto($user['id'] ?? null, $user['username'] ?? null);
       ?>
-      <a href="/dashboard/profil.php" class="user-info" style="text-decoration:none;flex:1;min-width:0" title="Pengaturan Profil">
+      <a href="/dashboard/profil" class="user-info" style="text-decoration:none;flex:1;min-width:0" title="Pengaturan Profil">
         <div class="user-avatar" style="<?= $hasOwnPhoto ? 'background:transparent;padding:0;overflow:hidden' : '' ?>">
           <?php if ($hasOwnPhoto): ?>
             <img src="<?= e($profilFotoPath) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" alt="<?= e($user['username']) ?>">
@@ -259,7 +259,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
           <div class="user-role" title="Login: <?= e($user['username']) ?>"><?= $user['role'] === ROLE_SUPERADMIN ? 'Super Admin' : ($user['role'] === ROLE_ADMIN ? 'Admin' : 'Umat') ?></div>
         </div>
       </a>
-      <a href="/dashboard/logout.php" class="btn-logout" title="Logout">
+      <a href="/dashboard/keluar" class="btn-logout" title="Logout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
       </a>
     </div>
@@ -301,14 +301,14 @@ function adminFooter(): void { ?>
         toast('Sesi Hampir Habis', 'Sesi Anda akan berakhir dalam 5 menit. Simpan pekerjaan Anda.', 'warning', 15000);
     }, WARN_MS);
     expireTimer = setTimeout(function() {
-      window.location.href = '/dashboard/index.php?expired=1';
+      window.location.href = '/dashboard/masuk?expired=1';
     }, TOTAL_MS);
   }
   ['click','keydown','scroll'].forEach(function(ev) {
     document.addEventListener(ev, function() {
       if (!window._lastPing || Date.now() - window._lastPing > 600000) {
         window._lastPing = Date.now();
-        fetch('/dashboard/api/session_ping.php', { method:'POST' }).catch(function(){});
+        fetch('/dashboard/api/session_ping', { method:'POST' }).catch(function(){});
       }
       start();
     }, { passive: true });

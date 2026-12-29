@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function loadData() {
   document.getElementById('loadingState').style.display = 'block';
   document.getElementById('tableContainer').style.display = 'none';
-  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:PAGE });
+  const res = await apiPost('/dashboard/api/sheets', { action:'list', page:PAGE });
   document.getElementById('loadingState').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
   allData = res.data || [];
@@ -260,8 +260,8 @@ async function loadData() {
 // ── Load Master Data ──────────────────────────────────────────────────
 async function loadMasterData() {
   const [lingkRes, koorRes] = await Promise.all([
-    apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_lingkungan' }),
-    apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_koordinator' }),
+    apiPost('/dashboard/api/sheets', { action:'list', page:'master_lingkungan' }),
+    apiPost('/dashboard/api/sheets', { action:'list', page:'master_koordinator' }),
   ]);
   if (lingkRes.success) masterLingkungan = lingkRes.data || [];
   if (koorRes.success)  masterKoordinator = koorRes.data || [];
@@ -507,7 +507,7 @@ async function submitForm() {
   };
 
   btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets', {
     action: isEdit ? 'update' : 'create', page: PAGE,
     id: editRow, data
   });
@@ -523,7 +523,7 @@ async function deleteRow(rowNum) {
   if (!can('delete')) { toast('Akses Ditolak','Tidak ada izin hapus','error'); return; }
   const row = allData.find(r => r._id===rowNum);
   confirmDialog('Hapus Lingkungan?', `"${row?.['Lingkungan']||'data ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:PAGE, id:rowNum });
+    const res = await apiPost('/dashboard/api/sheets', { action:'delete', page:PAGE, id:rowNum });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadData(); }
     else toast('Error', res.error,'error');
   });

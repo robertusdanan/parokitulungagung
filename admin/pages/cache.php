@@ -106,7 +106,7 @@ function renderCacheGrid(groups) {
 
 async function loadCacheStatus() {
   try {
-    const res = await fetch('/dashboard/api/cache.php', {
+    const res = await fetch('/dashboard/api/cache', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'status' })
@@ -131,7 +131,7 @@ function flushCacheGroup(group, label) {
 
   confirmDialog(group === '*' ? 'Bersihkan Semua Cache' : `Bersihkan ${label}`, msg, async () => {
     try {
-      const res = await fetch('/dashboard/api/cache.php', {
+      const res = await fetch('/dashboard/api/cache', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'flush', group })

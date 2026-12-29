@@ -17,7 +17,7 @@ startAdminSession();
 $redirectTo = safeRedirectBack($_POST['redirect'] ?? $_GET['redirect'] ?? null);
 
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
+    header('Location: ' . ($redirectTo ?: '/dashboard/'));
     exit;
 }
 
@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $logger->log($_SESSION['admin_user'], 'LOGIN', 'auth',
                     'Login otomatis setelah pendaftaran');
 
-                header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
+                header('Location: ' . ($redirectTo ?: '/dashboard/'));
                 exit;
             }
         } catch (Throwable $e) {
@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <div class="login-link">
-      Sudah punya akun? <a href="/dashboard/?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
+      Sudah punya akun? <a href="/dashboard/masuk?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
     </div>
   </div>
 </div>
@@ -437,7 +437,7 @@ function checkAvailability(field,value){
   var seq=++availabilitySeq[field];
   var payload={};
   payload[field]=value;
-  fetch('/dashboard/api/check-availability.php',{
+  fetch('/dashboard/api/check-availability',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(payload)

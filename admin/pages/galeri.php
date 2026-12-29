@@ -632,7 +632,7 @@ function autoFillBulan(dateVal) {
 async function loadFolderNames() {
   if (folderNamesLoaded) return;
   try {
-    const res = await apiPost('/dashboard/api/r2_manager.php', { action: 'list_album_names' });
+    const res = await apiPost('/dashboard/api/r2_manager', { action: 'list_album_names' });
     if (res.success && Array.isArray(res.data)) {
       allFolderNames = res.data;
       folderNamesLoaded = true;
@@ -793,7 +793,7 @@ async function loadData() {
   document.getElementById('loadingState').style.display = 'block';
   document.getElementById('tableContainer').style.display = 'none';
   document.getElementById('emptyState').style.display = 'none';
-  const res = await apiPost('/dashboard/api/sheets.php', { action: 'list', page: PAGE });
+  const res = await apiPost('/dashboard/api/sheets', { action: 'list', page: PAGE });
   document.getElementById('loadingState').style.display = 'none';
   if (!res.success) { toast('Error', res.error || 'Gagal memuat data', 'error'); return; }
   allData = res.data || [];
@@ -963,7 +963,7 @@ async function uploadThumb(file) {
 
   try {
     progBar.style.width = '70%';
-    const res  = await fetch('/dashboard/api/upload_galeri.php', { method: 'POST', body: fd });
+    const res  = await fetch('/dashboard/api/upload_galeri', { method: 'POST', body: fd });
     const data = await res.json();
     progBar.style.width = '100%';
     setTimeout(() => { progWrap.style.display = 'none'; progBar.style.width = '0%'; }, 500);
@@ -1041,7 +1041,7 @@ async function loadMediaFiles(force = false) {
   document.getElementById('mediaEmpty').style.display   = 'none';
 
   try {
-    const res  = await fetch('/dashboard/api/list_galeri_media.php', {
+    const res  = await fetch('/dashboard/api/list_galeri_media', {
       cache: 'no-store',
       credentials: 'same-origin'
     });
@@ -1158,7 +1158,7 @@ async function autoDownloadFromLink(url) {
   const judul = document.getElementById('fieldJudul').value.trim();
 
   try {
-    const res  = await fetch('/dashboard/api/download_galeri.php', {
+    const res  = await fetch('/dashboard/api/download_galeri', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'download_single', url, judul }),
@@ -1421,7 +1421,7 @@ async function submitForm() {
   };
 
   btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets', {
     action: isEdit ? 'update' : 'create',
     page: PAGE,
     id: editRow,
@@ -1447,7 +1447,7 @@ async function deleteRow(rowNum) {
   if (!can('delete')) { toast('Akses Ditolak', 'Anda tidak punya izin hapus data', 'error'); return; }
   const row = allData.find(r => r._id === rowNum);
   confirmDialog('Hapus Data?', `"${row?.['Judul'] || 'data ini'}" akan dihapus permanen.`, async () => {
-    const res = await apiPost('/dashboard/api/sheets.php', { action: 'delete', page: PAGE, id: rowNum });
+    const res = await apiPost('/dashboard/api/sheets', { action: 'delete', page: PAGE, id: rowNum });
     if (res.success) { toast('Berhasil', 'Data dihapus', 'success'); loadData(); }
     else toast('Error', res.error, 'error');
   });
@@ -1460,7 +1460,7 @@ async function refreshGaleriCache(rowNum, btnEl) {
   btnEl.disabled = true;
   btnEl.innerHTML = `<div class="spinner" style="width:14px;height:14px;margin:0;border-width:2px"></div>`;
 
-  const res = await apiPost('/dashboard/api/galeri_cache.php', { action: 'refresh', id: rowNum });
+  const res = await apiPost('/dashboard/api/galeri_cache', { action: 'refresh', id: rowNum });
 
   btnEl.disabled = false;
   btnEl.innerHTML = originalHtml;
@@ -1639,7 +1639,7 @@ function uploadVideoDirectPresignedGaleri(fileEntry, folderName, onProgress) {
       const fd = new FormData();
       fd.append('folder', folderName);
       fd.append('relpath', fileEntry.relpath);
-      const res = await fetch('/dashboard/api/r2_get_presigned_url.php', { method: 'POST', body: fd });
+      const res = await fetch('/dashboard/api/r2_get_presigned_url', { method: 'POST', body: fd });
       const info = await res.json();
 
       if (!info.success || !info.presigned_url) {
@@ -1705,7 +1705,7 @@ async function uploadOneAlbumFile(fileEntry, folderName, onProgress) {
 
   return new Promise(function (resolve) {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/dashboard/api/r2_folder_upload.php', true);
+    xhr.open('POST', '/dashboard/api/r2_folder_upload', true);
 
     let lastLoaded = 0;
     let lastTime = Date.now();
@@ -1887,7 +1887,7 @@ async function runAlbumUpload(folderName, fileEntries) {
     if (queuedVideos > 0) {
       document.getElementById('albumProgressLabel').textContent = `Memicu antrean video GitHub Actions...`;
       try {
-        const rb = await fetch('/dashboard/api/r2_video_batch_dispatch.php', {
+        const rb = await fetch('/dashboard/api/r2_video_batch_dispatch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'folder=' + encodeURIComponent(folderName)

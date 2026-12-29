@@ -611,7 +611,7 @@ async function submitForm() {
   };
 
   btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/users.php', payload);
+  const res = await apiPost('/dashboard/api/users', payload);
   btnLoading(btn, false);
 
   if (res.success) {
@@ -625,7 +625,7 @@ async function submitForm() {
 
 async function deleteUser(id, username) {
   confirmDialog('Hapus User?', `Akun "${username}" akan dihapus permanen.`, async () => {
-    const res = await apiPost('/dashboard/api/users.php', { action: 'delete', id });
+    const res = await apiPost('/dashboard/api/users', { action: 'delete', id });
     if (res.success) {
       toast('Berhasil', 'User dihapus', 'success');
       setTimeout(() => location.reload(), 900);

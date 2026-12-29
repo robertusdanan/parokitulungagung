@@ -672,7 +672,7 @@ adminHeader($pageTitle, 'artikel', $user);
 
 <!-- ── Breadcrumb ─────────────────────────────────────────────────── -->
 <div class="editor-breadcrumb">
-  <a href="/dashboard/pages/artikel.php?menu=<?= e($activeMenu) ?>">
+  <a href="/dashboard/artikel?menu=<?= e($activeMenu) ?>">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
       <polyline points="15 18 9 12 15 6"/>
     </svg>
@@ -788,7 +788,7 @@ adminHeader($pageTitle, 'artikel', $user);
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           Preview Artikel
         </button>
-        <a href="/dashboard/pages/artikel.php?menu=<?= e($activeMenu) ?>"
+        <a href="/dashboard/artikel?menu=<?= e($activeMenu) ?>"
            class="btn btn-secondary" style="width:100%;justify-content:center;text-decoration:none">
           Batal
         </a>
@@ -921,7 +921,7 @@ adminHeader($pageTitle, 'artikel', $user);
 
 <!-- FAB Save Bar (mobile) -->
 <div class="fab-save-bar" id="fabSaveBar">
-  <a href="/dashboard/pages/artikel.php?menu=<?= e($activeMenu) ?>"
+  <a href="/dashboard/artikel?menu=<?= e($activeMenu) ?>"
      class="btn btn-secondary" style="text-decoration:none;font-weight:500">Batal</a>
   <div class="fab-btn-group">
     <button type="button" class="btn btn-secondary" onclick="openPreview()" style="display:flex;align-items:center;gap:5px">
@@ -1022,7 +1022,7 @@ function closeSaveOverlay() {
   const o = document.getElementById('saveOverlay');
   if (o.classList.contains('done')) {
     // Redirect ke daftar artikel
-    window.location.href = '/dashboard/pages/artikel.php?menu=' +
+    window.location.href = '/dashboard/artikel?menu=' +
       document.getElementById('fieldMenuSelect').value;
   } else {
     overlay.hide();
@@ -1122,7 +1122,7 @@ async function submitArtikel() {
     });
 
     try {
-      const res = await apiPost('/dashboard/api/artikel.php', { action: 'save', menu, data });
+      const res = await apiPost('/dashboard/api/artikel', { action: 'save', menu, data });
       if (!res.success) {
         throw new Error(res.error || 'Gagal memperbarui artikel.');
       }
@@ -1182,7 +1182,7 @@ async function submitArtikel() {
   overlay.setStep(2, 'active');
   let res;
   try {
-    res = await apiPost('/dashboard/api/artikel.php', { action: 'save', menu, data });
+    res = await apiPost('/dashboard/api/artikel', { action: 'save', menu, data });
   } catch (e) {
     overlay.setStep(2, 'error');
     overlay.setStep(3, 'error');
@@ -1223,7 +1223,7 @@ async function submitArtikel() {
   if (isPublished && savedId && hasImages) {
     overlay.setStep(4, 'active');
     try {
-      const seoRes = await fetch('/dashboard/api/seo-artikel.php', {
+      const seoRes = await fetch('/dashboard/api/seo-artikel', {
         method:  'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
@@ -1306,7 +1306,7 @@ function initRingkasanBadge() {
 async function loadEditData() {
   document.getElementById('saveInfo').textContent = 'Memuat artikel…';
   try {
-    const res = await apiPost('/dashboard/api/artikel.php', { action: 'get', menu: ACTIVE_MENU, id: EDIT_ID });
+    const res = await apiPost('/dashboard/api/artikel', { action: 'get', menu: ACTIVE_MENU, id: EDIT_ID });
     if (!res.success) throw new Error(res.error);
     const art = res.data;
     document.getElementById('fieldJudul').value      = art.judul     || '';
@@ -1559,7 +1559,7 @@ async function _loadTagSuggestions() {
   const wrap = document.getElementById('tagSuggestList');
   if (!wrap) return;
   try {
-    const res  = await fetch('/dashboard/api/artikel.php?action=tags&menu=' + encodeURIComponent(ACTIVE_MENU),
+    const res  = await fetch('/dashboard/api/artikel?action=tags&menu=' + encodeURIComponent(ACTIVE_MENU),
                              { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     const data = await res.json();
     if (!data.tags || !data.tags.length) return;

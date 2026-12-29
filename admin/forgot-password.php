@@ -11,7 +11,7 @@ require_once __DIR__ . '/includes/Mailer.php';
 
 startAdminSession();
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: /dashboard/dashboard.php'); exit;
+    header('Location: /dashboard/'); exit;
 }
 
 $error   = '';
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $resetUrl = ($isHttps ? 'https' : 'http')
                           . '://' . $_SERVER['HTTP_HOST']
-                          . '/dashboard/reset-password.php?token=' . $token;
+                          . '/dashboard/reset-password?token=' . $token;
 
                 $htmlBody = _buildResetEmail(
                     $user['nama'] ?: $user['username'],
@@ -207,7 +207,7 @@ if (!function_exists('e')) {
     <?php endif; ?>
 
     <div style="text-align:center;margin-top:18px">
-      <a href="/dashboard/" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
+      <a href="/dashboard/masuk" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
         ← Kembali ke Login
       </a>
     </div>

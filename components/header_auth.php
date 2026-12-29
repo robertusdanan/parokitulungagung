@@ -45,12 +45,12 @@ if (!defined('HEADER_AUTH_LOADED')) {
 
             // ── Tentukan tujuan "Tulis Artikel" sesuai hak akses ──
             if ($user['role'] === ROLE_SUPERADMIN) {
-                $GLOBALS['__adminArtikelUrl'] = '/dashboard/pages/artikel-editor.php?menu=' . ARTIKEL_PAGES[0];
+                $GLOBALS['__adminArtikelUrl'] = '/dashboard/artikel-editor?menu=' . ARTIKEL_PAGES[0];
             } else {
                 $perms = getPermissionsMap($user);
                 foreach (ARTIKEL_PAGES as $ap) {
                     if (array_key_exists($ap, $perms)) {
-                        $GLOBALS['__adminArtikelUrl'] = '/dashboard/pages/artikel-editor.php?menu=' . $ap;
+                        $GLOBALS['__adminArtikelUrl'] = '/dashboard/artikel-editor?menu=' . $ap;
                         break;
                     }
                 }
@@ -78,7 +78,7 @@ function render_login_portal(): void
 
     if (!$loggedIn || !$user) {
         $currentUrl = $_SERVER['REQUEST_URI'] ?? '/';
-        $loginUrl   = '/dashboard/?redirect=' . urlencode($currentUrl);
+        $loginUrl   = '/dashboard/masuk?redirect=' . urlencode($currentUrl);
         ?>
         <button class="btn-login-portal" onclick="window.location.href='<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>'" title="Masuk">
           <span class="login-dot"></span>
@@ -140,7 +140,7 @@ function render_login_portal(): void
 
         <div class="admin-dropdown-sep"></div>
 
-        <a href="/dashboard/profil.php" class="admin-dropdown-item" role="menuitem">
+        <a href="/dashboard/profil" class="admin-dropdown-item" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Detail Profil</span>
         </a>
@@ -152,7 +152,7 @@ function render_login_portal(): void
         </a>
         <?php endif; ?>
 
-        <a href="/dashboard/dashboard.php" class="admin-dropdown-item" role="menuitem">
+        <a href="/dashboard/" class="admin-dropdown-item" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span><?= htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') ?></span>
         </a>
@@ -160,7 +160,7 @@ function render_login_portal(): void
         <div class="admin-dropdown-sep"></div>
 
         <?php
-        $logoutUrl = '/dashboard/logout.php?redirect=' . urlencode($_SERVER['REQUEST_URI'] ?? '/');
+        $logoutUrl = '/dashboard/keluar?redirect=' . urlencode($_SERVER['REQUEST_URI'] ?? '/');
         ?>
         <a href="<?= htmlspecialchars($logoutUrl, ENT_QUOTES, 'UTF-8') ?>" class="admin-dropdown-item admin-dropdown-item-danger" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>

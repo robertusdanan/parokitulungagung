@@ -1,6 +1,6 @@
 <?php
 /**
- * /dashboard/api/upload.php
+ * /dashboard/api/upload
  * Endpoint upload file fisik ke /public/downloads/ (atau folder lain yang diizinkan)
  *
  * POST params:

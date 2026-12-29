@@ -417,7 +417,7 @@ ${css}
 
       try {
         progressBr.style.width = '60%';
-        const res  = await fetch('/dashboard/api/upload_person.php', { method: 'POST', body: formData });
+        const res  = await fetch('/dashboard/api/upload_person', { method: 'POST', body: formData });
         progressBr.style.width = '90%';
         const data = await res.json();
         progressBr.style.width = '100%';

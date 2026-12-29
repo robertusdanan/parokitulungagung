@@ -783,7 +783,7 @@ async function loadStories() {
   empty.style.display   = 'none';
 
   try {
-    const res = await fetch('/dashboard/api/stories.php?action=list');
+    const res = await fetch('/dashboard/api/stories?action=list');
     const d   = await res.json();
     if (d.success) {
       storiesData = d.items || [];
@@ -993,7 +993,7 @@ async function submitStoryUpload() {
   formData.append('description', desc);
 
   const xhr = new XMLHttpRequest();
-  xhr.open('POST', '/dashboard/api/stories.php');
+  xhr.open('POST', '/dashboard/api/stories');
 
   xhr.upload.onprogress = (e) => {
     if (e.lengthComputable) {
@@ -1091,7 +1091,7 @@ async function saveStoryEdit() {
   btn.textContent = 'Menyimpan...';
 
   try {
-    const res = await fetch('/dashboard/api/stories.php', {
+    const res = await fetch('/dashboard/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1122,7 +1122,7 @@ async function deleteStory(id, name) {
   if (!ok) return;
 
   try {
-    const res = await fetch('/dashboard/api/stories.php', {
+    const res = await fetch('/dashboard/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'delete', id: id })
@@ -1151,7 +1151,7 @@ async function moveOrder(fromIdx, dir) {
 
   const idList = storiesData.map(s => s.id);
   try {
-    await fetch('/dashboard/api/stories.php', {
+    await fetch('/dashboard/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'reorder', ids: idList })
@@ -1165,7 +1165,7 @@ let archiveData = [];
 
 async function updateArchiveBadge() {
   try {
-    const res = await fetch('/dashboard/api/stories.php?action=archive');
+    const res = await fetch('/dashboard/api/stories?action=archive');
     const d = await res.json();
     if (d.success) {
       archiveData = d.items || [];
@@ -1204,7 +1204,7 @@ async function loadArchiveMedia() {
   if (grid)    grid.style.display    = 'none';
 
   try {
-    const res = await fetch('/dashboard/api/stories.php?action=archive');
+    const res = await fetch('/dashboard/api/stories?action=archive');
     const d   = await res.json();
     if (d.success) {
       archiveData = d.items || [];
@@ -1294,7 +1294,7 @@ async function restoreArchiveItem(key, name) {
   if (!ok) return;
 
   try {
-    const res = await fetch('/dashboard/api/stories.php', {
+    const res = await fetch('/dashboard/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'restore_archive', key: key, file_name: name })
@@ -1317,7 +1317,7 @@ async function deleteArchiveItem(key, name) {
   if (!ok) return;
 
   try {
-    const res = await fetch('/dashboard/api/stories.php', {
+    const res = await fetch('/dashboard/api/stories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'delete_archive', key: key })

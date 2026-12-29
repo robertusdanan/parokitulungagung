@@ -579,7 +579,7 @@ adminHeader('Pengaturan Profil', 'profil', $user);
           <div style="font-size:12.5px;color:var(--text-muted)">
             Session aktif selama <strong style="color:var(--text-secondary)">8 jam</strong> sejak login terakhir.
           </div>
-          <a href="/dashboard/logout.php" class="btn btn-secondary btn-sm">
+          <a href="/dashboard/keluar" class="btn btn-secondary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
             Logout
           </a>
@@ -687,7 +687,7 @@ async function uploadFoto(input) {
 
   try {
     bar.style.width = '70%';
-    const res  = await fetch('/dashboard/api/profil.php', { method:'POST', body: fd });
+    const res  = await fetch('/dashboard/api/profil', { method:'POST', body: fd });
     const data = await res.json();
     bar.style.width = '100%';
 
@@ -735,7 +735,7 @@ async function hapusFoto() {
   const btn = document.querySelector('button[onclick="hapusFoto()"]');
   if (btn) btn.disabled = true;
   try {
-    const data = await apiPost('/dashboard/api/profil.php', { action: 'hapus_foto' });
+    const data = await apiPost('/dashboard/api/profil', { action: 'hapus_foto' });
     if (data && data.success) {
       // Refresh halaman agar resolver-side cache juga fresh dan avatar
       // di sidebar / halaman publik langsung ikut default.
@@ -767,7 +767,7 @@ async function saveInfo() {
   if (!nama)     { toast('Error', 'Nama tampilan tidak boleh kosong', 'error'); return; }
 
   btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/profil.php', {
+  const res = await apiPost('/dashboard/api/profil', {
     action: 'update',
     username, nama, email,
     bio, jabatan, instagram, facebook, twitter, website,
@@ -823,7 +823,7 @@ async function savePassword() {
   if (newPw !== newPw2) { toast('Error', 'Konfirmasi password tidak cocok', 'error'); return false; }
 
   if (btn) btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/profil.php', {
+  const res = await apiPost('/dashboard/api/profil', {
     action:       'update',
     username:     document.getElementById('fieldUsername').value.trim(),
     nama:         document.getElementById('fieldNama').value.trim(),

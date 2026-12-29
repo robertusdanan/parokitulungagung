@@ -636,7 +636,7 @@ function waitElement(id, callback) {
     const grid = document.getElementById('aipGrid');
     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted)"><div class="spinner" style="width:24px;height:24px;margin:0 auto 8px"></div>Memuat...</div>';
     try {
-      const res  = await fetch('/dashboard/api/list_artikel_images.php', {
+      const res  = await fetch('/dashboard/api/list_artikel_images', {
         cache: 'no-store',
         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-No-SW': '1' }
       });
@@ -908,7 +908,7 @@ function waitElement(id, callback) {
         document.getElementById('aipProgressBar').style.width = pct + '%';
       }, 200);
 
-      const res = await fetch('/dashboard/api/upload_artikel.php', {
+      const res = await fetch('/dashboard/api/upload_artikel', {
         method: 'POST', body: fd, cache: 'no-store',
         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-No-SW': '1' }
       });

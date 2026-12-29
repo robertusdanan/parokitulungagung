@@ -28,13 +28,13 @@ if ($isUmat) {
     $permsMapUmat = getPermissionsMap($user);
     foreach (ARTIKEL_PAGES as $ap) {
         if (array_key_exists($ap, $permsMapUmat)) {
-            $tulisUrl   = '/dashboard/pages/artikel-editor.php?menu=' . $ap;
-            $artikelUrl = '/dashboard/pages/artikel.php?menu=' . $ap;
+            $tulisUrl   = '/dashboard/artikel-editor?menu=' . $ap;
+            $artikelUrl = '/dashboard/artikel?menu=' . $ap;
             break;
         }
     }
     if (array_key_exists('umkm', $permsMapUmat)) {
-        $umkmUrl = '/dashboard/pages/umkm.php';
+        $umkmUrl = '/dashboard/umkm';
     }
     try {
         $am = new SupabaseArticleManager(getDB());
@@ -171,7 +171,7 @@ adminHeader('Dashboard', 'dashboard', $user);
       $badge = $st === 'published' ? ['badge-green', 'Terbit']
         : ($st === 'revisi' ? ['badge-red', 'Perlu Revisi'] : ['badge-gray', 'Draft']);
     ?>
-    <a class="umat-recent-row" href="/dashboard/pages/artikel-editor.php?menu=<?= e($art['_menu']) ?>&id=<?= e($art['id']) ?>">
+    <a class="umat-recent-row" href="/dashboard/artikel-editor?menu=<?= e($art['_menu']) ?>&id=<?= e($art['id']) ?>">
       <span style="flex:1;min-width:0">
         <span style="display:block;font-size:13.5px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= e($art['judul'] ?? '(Tanpa judul)') ?></span>
         <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px"><?= e($menuLabels[$art['_menu']] ?? $art['_menu']) ?> · <?= e(SupabaseArticleManager::formatTanggal($art['created_at'] ?? '')) ?></span>
@@ -240,7 +240,7 @@ adminHeader('Dashboard', 'dashboard', $user);
       <?php endif; ?>
     </div>
     <?php if ($isSuperadmin): ?>
-    <a href="/dashboard/pages/cache.php" class="btn btn-secondary btn-sm" style="white-space:nowrap">
+    <a href="/dashboard/cache" class="btn btn-secondary btn-sm" style="white-space:nowrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       Kelola Cache
     </a>

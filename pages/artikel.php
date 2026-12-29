@@ -89,7 +89,7 @@ $menuDesc = [
 // Halaman ini sendiri — dipakai supaya setelah Daftar → Login, kontributor
 // kembali persis ke halaman artikel yang sedang dibuka saat klik "Daftar Sekarang".
 $contributorRedirect = $pageUrl($page);
-$contributorRegisterUrl = '/dashboard/register.php?redirect=' . urlencode($contributorRedirect);
+$contributorRegisterUrl = '/dashboard/daftar?redirect=' . urlencode($contributorRedirect);
 
 $seo = [
     'title'       => $label . ($page > 1 ? ' – Halaman '.$page : '') . ' – Paroki Tulungagung',
@@ -152,11 +152,11 @@ $writeArtikelUrl = null;
 if (!empty($GLOBALS['__adminLoggedIn']) && !empty($GLOBALS['__adminUser'])) {
     $__u = $GLOBALS['__adminUser'];
     if ($__u['role'] === ROLE_SUPERADMIN) {
-        $writeArtikelUrl = '/dashboard/pages/artikel-editor.php?menu=' . $menu;
+        $writeArtikelUrl = '/dashboard/artikel-editor?menu=' . $menu;
     } else {
         $__perms = getPermissionsMap($__u);
         $writeArtikelUrl = array_key_exists($menu, $__perms)
-            ? '/dashboard/pages/artikel-editor.php?menu=' . $menu
+            ? '/dashboard/artikel-editor?menu=' . $menu
             : ($GLOBALS['__adminArtikelUrl'] ?? null);
     }
 }

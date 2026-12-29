@@ -10,7 +10,7 @@ require_once __DIR__ . '/includes/UserManager.php';
 
 startAdminSession();
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: /dashboard/dashboard.php'); exit;
+    header('Location: /dashboard/'); exit;
 }
 
 $token   = trim($_GET['token'] ?? '');
@@ -109,14 +109,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user) {
       <strong>Password berhasil diubah!</strong><br>
       Silakan login dengan password baru Anda.
     </div>
-    <a href="/dashboard/index.php" class="btn btn-primary" style="width:100%;justify-content:center;text-decoration:none">
+    <a href="/dashboard/masuk" class="btn btn-primary" style="width:100%;justify-content:center;text-decoration:none">
       Masuk Sekarang
     </a>
 
     <?php elseif ($error && !$user): ?>
     <div class="login-error"><?= e($error) ?></div>
     <div style="text-align:center;margin-top:16px">
-      <a href="/dashboard/forgot-password.php" class="btn btn-secondary" style="text-decoration:none">
+      <a href="/dashboard/lupa-password" class="btn btn-secondary" style="text-decoration:none">
         Minta Link Reset Baru
       </a>
     </div>
@@ -168,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user) {
     <?php endif; ?>
 
     <div style="text-align:center;margin-top:18px">
-      <a href="/dashboard/index.php" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
+      <a href="/dashboard/masuk" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
         ← Kembali ke Login
       </a>
     </div>

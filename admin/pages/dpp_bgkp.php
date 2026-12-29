@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function loadData() {
   document.getElementById('loadingState').style.display='block';
   document.getElementById('tableContainer').style.display='none';
-  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:PAGE });
+  const res = await apiPost('/dashboard/api/sheets', { action:'list', page:PAGE });
   document.getElementById('loadingState').style.display='none';
   if (!res.success) { toast('Error', res.error,'error'); return; }
   allData = res.data || [];
@@ -197,7 +197,7 @@ async function loadData() {
 
 /* ── Load Master Bidang ──────────────────────────────────────────────── */
 async function loadMasterBidang() {
-  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_bidang' });
+  const res = await apiPost('/dashboard/api/sheets', { action:'list', page:'master_bidang' });
   if (!res.success) return;
   masterBidang = res.data || [];
   renderMasterTable();
@@ -310,7 +310,7 @@ async function submitForm() {
     'Foto':   document.getElementById('fieldFoto').value,
   };
   btnLoading(btn, true);
-  const res = await apiPost('/dashboard/api/sheets.php', { action:isEdit?'update':'create', page:PAGE, id:editRow, data });
+  const res = await apiPost('/dashboard/api/sheets', { action:isEdit?'update':'create', page:PAGE, id:editRow, data });
   btnLoading(btn, false);
   if (res.success) { toast('Berhasil', isEdit?'Data diperbarui':'Data ditambahkan','success'); closeModal('formModal'); loadData(); }
   else toast('Error', res.error,'error');
@@ -321,7 +321,7 @@ async function deleteRow(rowNum) {
   if (!can('delete')) { toast('Akses Ditolak','Tidak ada izin hapus','error'); return; }
   const row = allData.find(r => r._id === rowNum);
   confirmDialog('Hapus Pengurus?', `"${row?.['Nama']||'data ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:PAGE, id:rowNum });
+    const res = await apiPost('/dashboard/api/sheets', { action:'delete', page:PAGE, id:rowNum });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadData(); }
     else toast('Error', res.error,'error');
   });
@@ -351,7 +351,7 @@ async function addMasterBidang() {
   const t = document.getElementById('masterTipe').value;
   const b = document.getElementById('masterBidang').value.trim();
   if (!b) { toast('Error','Isi nama bidang','error'); return; }
-  const res = await apiPost('/dashboard/api/sheets.php', { action:'create', page:'master_bidang', data:{'Tipe':t,'Bidang':b} });
+  const res = await apiPost('/dashboard/api/sheets', { action:'create', page:'master_bidang', data:{'Tipe':t,'Bidang':b} });
   if (res.success) {
     document.getElementById('masterBidang').value = '';
     toast('Berhasil','Bidang ditambahkan','success');
@@ -361,7 +361,7 @@ async function addMasterBidang() {
 
 async function deleteMasterBidang(rowNum) {
   confirmDialog('Hapus Bidang?','Data bidang ini akan dihapus dari daftar pilihan.', async () => {
-    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'master_bidang', id:rowNum });
+    const res = await apiPost('/dashboard/api/sheets', { action:'delete', page:'master_bidang', id:rowNum });
     if (res.success) { toast('Berhasil','Dihapus dari master','success'); await loadMasterBidang(); }
     else toast('Error', res.error,'error');
   });

@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function loadData() {
   document.getElementById('loadingState').style.display='block';
   document.getElementById('tableContainer').style.display='none';
-  const res = await apiPost('/dashboard/api/sheets.php',{action:'list',page:PAGE});
+  const res = await apiPost('/dashboard/api/sheets',{action:'list',page:PAGE});
   document.getElementById('loadingState').style.display='none';
   if (!res.success){toast('Error',res.error,'error');return;}
   allData=res.data||[];
@@ -133,7 +133,7 @@ async function loadData() {
   applyFilter();
 }
 async function loadMasterLingkungan() {
-  const res=await apiPost('/dashboard/api/sheets.php',{action:'list',page:'master_lingkungan'});
+  const res=await apiPost('/dashboard/api/sheets',{action:'list',page:'master_lingkungan'});
   if(!res.success)return; masterLingkungan=res.data||[]; populateLingkunganSelect('');
 }
 function populateLingkunganSelect(sel_val) {
@@ -211,7 +211,7 @@ async function submitForm(){
   if(!nama||!asal){toast('Error','Nama dan Asal Lingkungan wajib diisi','error');return;}
   const data={'Nama':nama,'No.HP':document.getElementById('fieldNoHP').value.trim(),'Asal Lingk / Stasi':asal,'Alamat':document.getElementById('fieldAlamat').value.trim(),'Periode':document.getElementById('fieldPeriode').value,'Foto':document.getElementById('fotoValue').value};
   btnLoading(btn,true);
-  const res=await apiPost('/dashboard/api/sheets.php',{action:isEdit?'update':'create',page:PAGE,id:editRow,data});
+  const res=await apiPost('/dashboard/api/sheets',{action:isEdit?'update':'create',page:PAGE,id:editRow,data});
   btnLoading(btn,false);
   if(res.success){toast('Berhasil',isEdit?'Data diperbarui':'Data ditambahkan','success');closeModal('formModal');loadData();}
   else toast('Error',res.error,'error');
@@ -220,7 +220,7 @@ async function deleteRow(rowNum){
   if(!can('delete')){toast('Akses Ditolak','Tidak ada izin hapus data','error');return;}
   const row=allData.find(r=>r._id===rowNum);
   confirmDialog('Hapus Asisten?',`"${row?.['Nama']||'data ini'}" akan dihapus.`,async()=>{
-    const res=await apiPost('/dashboard/api/sheets.php',{action:'delete',page:PAGE,id:rowNum});
+    const res=await apiPost('/dashboard/api/sheets',{action:'delete',page:PAGE,id:rowNum});
     if(res.success){toast('Berhasil','Dihapus','success');loadData();}else toast('Error',res.error,'error');
   });
 }
