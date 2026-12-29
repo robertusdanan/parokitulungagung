@@ -372,6 +372,19 @@ document.querySelectorAll('.pw-toggle-btn').forEach(function (btn) {
   });
 });
 
+/* Username selalu huruf kecil, walau diketik dengan huruf besar. */
+['adminUsername', 'umatUsername'].forEach(function (id) {
+  var input = document.getElementById(id);
+  if (!input) return;
+  input.addEventListener('input', function () {
+    var lower = this.value.toLowerCase();
+    if (lower === this.value) return;
+    var pos = this.selectionStart;
+    this.value = lower;
+    try { this.setSelectionRange(pos, pos); } catch (e) {}
+  });
+});
+
 /* ============================================================
    CLOUDFLARE TURNSTILE, hanya jalur admin
    - Dirender eksplisit saat form admin pertama kali tampil
