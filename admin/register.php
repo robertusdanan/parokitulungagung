@@ -48,13 +48,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $attempts[] = $now;
         @file_put_contents($cacheFile, json_encode($attempts));
 
-        $nama     = trim($_POST['nama']     ?? '');
-        $username = trim($_POST['username'] ?? '');
-    $email    = strtolower(trim($_POST['email'] ?? ''));
-    $password = $_POST['password']      ?? '';
-    $confirm  = $_POST['confirm']       ?? '';
+        $nama     = trim($_POST['nama'] ?? '');
+        // Username dan email selalu huruf kecil, tanpa spasi.
+        $username = strtolower(trim($_POST['username'] ?? ''));
+        // Form hanya menerima nama depan email, domain selalu gmail.com.
+        // Nilai yang masih mengandung @ (form lama) dipotong di @ pertama.
+        $emailLocal = strtolower(trim(explode('@', trim($_POST['email'] ?? ''))[0]));
+        $email      = $emailLocal . '@gmail.com';
+        $password   = $_POST['password'] ?? '';
+        $confirm    = $_POST['confirm'] ?? '';
 
-    if (!$nama || !$username || !$email || !$password) {
+    if (!$nama || !$username || !$emailLocal || !$password) {
         $error = 'Semua field wajib diisi.';
     } elseif (mb_strlen($nama) > 60) {
         $error = 'Nama tampilan maksimal 60 karakter.';
@@ -62,8 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Username minimal 3 dan maksimal 64 karakter.';
     } elseif (preg_match('/\s/', $username)) {
         $error = 'Username tidak boleh mengandung spasi.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Format email tidak valid.';
+    } elseif (!preg_match('/^[a-z0-9]+(\.[a-z0-9]+)*$/', $emailLocal) || strlen($emailLocal) > 64) {
+        $error = 'Nama depan email hanya boleh berisi huruf, angka, dan titik.';
+    } elseif (preg_match('/\s/', $password)) {
+        $error = 'Password tidak boleh mengandung spasi.';
     } elseif (strlen($password) < 8) {
         $error = 'Password minimal 8 karakter.';
     } elseif ($password !== $confirm) {
@@ -134,6 +140,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .login-link{text-align:center;margin-top:16px;font-size:13px;color:var(--text-muted)}
     .login-link a{color:var(--accent);text-decoration:none}
     .login-link a:hover{text-decoration:underline}
+    .email-group{display:flex}
+    .email-group .form-control{flex:1;min-width:0;border-radius:var(--radius-sm) 0 0 var(--radius-sm);border-right:none}
+    .email-group .form-control:focus{box-shadow:none}
+    .email-group:focus-within{box-shadow:0 0 0 3px rgba(201,168,76,.08);border-radius:var(--radius-sm)}
+    .email-suffix{display:flex;align-items:center;padding:0 13px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-left:none;border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--text-muted);font-size:13.5px;white-space:nowrap;transition:border-color var(--transition)}
+    .email-group:focus-within .email-suffix{border-color:var(--border-focus)}
+    .field-hint-error{display:none;font-size:11.5px;color:var(--danger);margin:-2px 0 6px}
+    .field-hint-error.show{display:block;animation:hintIn .2s ease}
+    @keyframes hintIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
     .char-count{font-size:11px;color:var(--text-muted);margin-top:3px;text-align:right}
   </style>
 </head>
@@ -176,21 +191,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
       <div class="form-group">
         <label>Username <span style="color:var(--accent)">*</span></label>
-        <input type="text" name="username" class="form-control"
+        <div class="field-hint-error" id="usernameHint"></div>
+        <input type="text" name="username" id="usernameInput" class="form-control"
                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
                placeholder="Untuk login (tidak tampil di artikel)"
-               maxlength="64" required>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Tidak boleh mengandung spasi</div>
+               maxlength="64" required autocomplete="username" autocapitalize="none">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Tanpa spasi, otomatis huruf kecil</div>
       </div>
       <div class="form-group">
-        <label>Email <span style="color:var(--accent)">*</span></label>
-        <input type="email" name="email" class="form-control"
-               value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
-               placeholder="email@contoh.com" required autocomplete="email">
-        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Digunakan untuk reset password jika lupa</div>
+        <label>Email Gmail <span style="color:var(--accent)">*</span></label>
+        <div class="field-hint-error" id="emailHint"></div>
+        <div class="email-group">
+          <input type="text" name="email" id="emailLocal" class="form-control"
+                 value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
+                 placeholder="namaemailanda" required autocapitalize="none">
+          <span class="email-suffix">@gmail.com</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Cukup nama depannya saja. Digunakan untuk reset password jika lupa</div>
       </div>
       <div class="form-group">
         <label>Password <span style="color:var(--accent)">*</span></label>
+        <div class="field-hint-error" id="passwordHint"></div>
         <div style="position:relative">
           <input type="password" name="password" id="pw1" class="form-control"
                  placeholder="Minimal 8 karakter" required
@@ -251,6 +272,50 @@ function togglePw(id,btn){
   el.type=el.type==='password'?'text':'password';
   btn.style.color=el.type==='text'?'#c9a84c':'';
 }
+
+/* Aturan isian: username dan email otomatis huruf kecil tanpa spasi,
+   email hanya nama depan (@gmail.com tetap), password tanpa spasi.
+   Pelanggaran ditolak halus dengan petunjuk merah kecil di atas kolom. */
+function showFieldHint(id,msg){
+  var el=document.getElementById(id);
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(el._hintTimer);
+  el._hintTimer=setTimeout(function(){el.classList.remove('show');},3500);
+}
+function setCleanedValue(input,cleaned){
+  if(input.value===cleaned)return;
+  var pos=input.selectionStart;
+  input.value=cleaned;
+  var newPos=Math.min(pos==null?cleaned.length:pos,cleaned.length);
+  try{input.setSelectionRange(newPos,newPos);}catch(e){}
+}
+var usernameInput=document.getElementById('usernameInput');
+if(usernameInput)usernameInput.addEventListener('input',function(){
+  if(/\s/.test(this.value))showFieldHint('usernameHint','Username tidak boleh mengandung spasi.');
+  setCleanedValue(this,this.value.toLowerCase().replace(/\s+/g,''));
+});
+var emailLocal=document.getElementById('emailLocal');
+if(emailLocal)emailLocal.addEventListener('input',function(){
+  var v=this.value;
+  if(v.indexOf('@')!==-1){
+    showFieldHint('emailHint','Tidak perlu menuliskan @gmail.com, cukup nama depannya saja.');
+    v=v.split('@')[0];
+  }
+  setCleanedValue(this,v.toLowerCase().replace(/\s+/g,''));
+});
+['pw1','pw2'].forEach(function(id){
+  var input=document.getElementById(id);
+  if(!input)return;
+  input.addEventListener('input',function(){
+    if(/\s/.test(this.value)){
+      showFieldHint('passwordHint','Password tidak boleh mengandung spasi.');
+      setCleanedValue(this,this.value.replace(/\s+/g,''));
+    }
+    if(id==='pw1')checkPwStrength(this.value);
+    checkConfirm();
+  });
+});
 </script>
 </body>
 </html>
