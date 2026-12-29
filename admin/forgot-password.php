@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mailer->send(
                     $user['email'],
                     $user['nama'] ?: $user['username'],
-                    'Reset Password — Admin Panel SMDTBA',
+                    'Reset Password · SMDTBA',
                     $htmlBody
                 );
 

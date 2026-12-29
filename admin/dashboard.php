@@ -19,7 +19,7 @@ adminHeader('Dashboard', 'dashboard', $user);
 <div class="page-header">
   <div class="page-header-left">
     <h1>Selamat datang, <?= e(!empty($user['nama']) ? $user['nama'] : $user['username']) ?> 👋</h1>
-    <p>Panel admin Paroki Santa Maria Dengan Tidak Bernoda Asal Tulungagung</p>
+    <p><?= ($isSuperadmin || $user['role'] === ROLE_ADMIN) ? 'Panel admin' : 'Panel Umat' ?> Paroki Santa Maria Dengan Tidak Bernoda Asal Tulungagung</p>
   </div>
 </div>
 

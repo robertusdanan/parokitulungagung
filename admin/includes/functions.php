@@ -70,6 +70,8 @@ function getCurrentPeriode(): string {
 function adminHeader(string $pageTitle, string $activePage, array $user): void {
     $pages        = PAGE_LABELS;
     $isSuperadmin = $user['role'] === ROLE_SUPERADMIN;
+    $isAdminPanel = $isSuperadmin || $user['role'] === ROLE_ADMIN;
+    $panelName    = $isAdminPanel ? 'Admin Panel' : 'Panel Umat';
     $permsMap     = $isSuperadmin ? [] : getPermissionsMap($user);
 
     // Data pages = semua kecuali artikel, master, dan media (media masuk ke Sistem), serta submenu agenda
@@ -97,7 +99,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= e($pageTitle) ?> — <?= ADMIN_TITLE ?></title>
+  <title><?= e($pageTitle) ?> — <?= $isAdminPanel ? ADMIN_TITLE : 'Panel Umat · SMDTBA' ?></title>
   <!-- Admin fonts — non-blocking -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,7 +135,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
       <img class="brand-logo" src="https://img.parokitulungagung.org/assets/parokitulungagung.webp" alt="Logo Paroki" width="34" height="34">
       <div>
         <div class="brand-title">SMDTBA</div>
-        <div class="brand-sub">Admin Panel</div>
+        <div class="brand-sub"><?= $panelName ?></div>
       </div>
     </div>
 
