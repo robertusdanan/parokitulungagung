@@ -119,7 +119,11 @@ adminHeader('Dashboard', 'dashboard', $user);
   .umat-recent-row:last-child{border-bottom:none}
   .umat-recent-row:hover{background:rgba(255,255,255,.02)}
   .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-  @media (max-width:640px){.dash-stats{gap:10px}.dash-stats .card{padding:12px !important;gap:8px !important}}
+  .dash-stat{padding:18px 20px;display:flex;align-items:center;gap:14px;min-width:0}
+  .dash-stat-icon{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dash-stat-value{font-size:22px;font-weight:700;color:var(--text-primary);line-height:1}
+  .dash-stat-label{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.35}
+  @media (max-width:640px){.dash-stats{gap:10px}.dash-stat{padding:12px;gap:8px}.dash-stat-icon{width:30px;height:30px;border-radius:8px}.dash-stat-icon svg{width:16px;height:16px}.dash-stat-value{font-size:17px}.dash-stat-label{font-size:10.5px}}
 </style>
 
 <!-- Aksi cepat umat -->
@@ -171,13 +175,13 @@ adminHeader('Dashboard', 'dashboard', $user);
        'path' => 'M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z'],
     ];
     foreach ($myStatCards as $sc): ?>
-  <div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px">
-    <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+  <div class="card dash-stat">
+    <div class="dash-stat-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="<?= $sc['color'] ?>" stroke-width="1.8" width="20" height="20"><path d="<?= $sc['path'] ?>"/></svg>
     </div>
-    <div>
-      <div style="font-size:22px;font-weight:700;color:var(--text-primary);line-height:1"><?= $sc['value'] ?></div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:3px"><?= $sc['label'] ?></div>
+    <div style="min-width:0">
+      <div class="dash-stat-value"><?= $sc['value'] ?></div>
+      <div class="dash-stat-label"><?= $sc['label'] ?></div>
     </div>
   </div>
   <?php endforeach; ?>
@@ -236,7 +240,11 @@ adminHeader('Dashboard', 'dashboard', $user);
   .dash-link:hover{border-color:rgba(201,168,76,.45);transform:translateY(-1px)}
   .dash-link svg{color:var(--accent);flex-shrink:0}
   .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-  @media (max-width:640px){.dash-stats{gap:10px}.dash-stats .card{padding:12px !important;gap:8px !important}}
+  .dash-stat{padding:18px 20px;display:flex;align-items:center;gap:14px;min-width:0}
+  .dash-stat-icon{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dash-stat-value{font-size:22px;font-weight:700;color:var(--text-primary);line-height:1}
+  .dash-stat-label{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.35}
+  @media (max-width:640px){.dash-stats{gap:10px}.dash-stat{padding:12px;gap:8px}.dash-stat-icon{width:30px;height:30px;border-radius:8px}.dash-stat-icon svg{width:16px;height:16px}.dash-stat-value{font-size:17px}.dash-stat-label{font-size:10.5px}}
 </style>
 
 <!-- Perlu perhatian: antrean konfirmasi artikel -->
@@ -330,13 +338,13 @@ adminHeader('Dashboard', 'dashboard', $user);
        'path' => 'M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z'],
     ];
     foreach ($adminStatCards as $sc): ?>
-  <div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px">
-    <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+  <div class="card dash-stat">
+    <div class="dash-stat-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="<?= $sc['color'] ?>" stroke-width="1.8" width="20" height="20"><path d="<?= $sc['path'] ?>"/></svg>
     </div>
-    <div>
-      <div style="font-size:22px;font-weight:700;color:var(--text-primary);line-height:1"><?= $sc['value'] ?></div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:3px"><?= $sc['label'] ?></div>
+    <div style="min-width:0">
+      <div class="dash-stat-value"><?= $sc['value'] ?></div>
+      <div class="dash-stat-label"><?= $sc['label'] ?></div>
     </div>
   </div>
   <?php endforeach; ?>
