@@ -51,9 +51,19 @@ body {
   z-index: 100;
   transition: transform var(--transition);
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201,168,76,0.35) transparent;
 }
-.sidebar::-webkit-scrollbar { display: none; }
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(201,168,76,0.30);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.sidebar::-webkit-scrollbar-thumb:hover { background: rgba(201,168,76,0.55); background-clip: padding-box; }
+.sidebar::-webkit-scrollbar-thumb:active { background: rgba(201,168,76,0.75); background-clip: padding-box; }
 .sidebar-brand {
   display: flex; align-items: center; gap: 12px;
   padding: 24px 20px 20px;

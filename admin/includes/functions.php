@@ -110,7 +110,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap">
   </noscript>
   <link rel="icon" href="/favicon.ico?v=2">
-  <link rel="stylesheet" href="/dashboard/css/admin.css?v=4">
+  <link rel="stylesheet" href="/dashboard/css/admin.css?v=5">
   <script src="/dashboard/js/admin.js?v=4"></script>
   <script src="/dashboard/js/foto-picker.js?v=4"></script>
   <script>
