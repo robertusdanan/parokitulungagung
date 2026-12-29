@@ -105,7 +105,10 @@ adminHeader('Dashboard', 'dashboard', $user);
 
 <?php if ($isUmat): ?>
 <style>
-  .umat-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+  .umat-actions{display:flex;gap:16px;margin-bottom:20px}
+  .umat-action{flex:1 1 0;min-width:0}
+  @media (max-width:768px){.umat-actions{flex-wrap:wrap}.umat-action{flex:1 1 calc(50% - 8px);padding:16px}}
+  @media (max-width:480px){.umat-action{gap:10px;padding:14px}.umat-action-icon{width:36px;height:36px}.umat-action-title{font-size:14px}.umat-action-desc{font-size:11.5px}}
   .umat-action{display:flex;align-items:center;gap:14px;padding:20px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);text-decoration:none;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
   .umat-action:hover{border-color:rgba(201,168,76,.45);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .umat-action.primary{background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.35)}
@@ -115,6 +118,8 @@ adminHeader('Dashboard', 'dashboard', $user);
   .umat-recent-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--border);text-decoration:none;transition:background .15s ease}
   .umat-recent-row:last-child{border-bottom:none}
   .umat-recent-row:hover{background:rgba(255,255,255,.02)}
+  .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  @media (max-width:640px){.dash-stats{gap:10px}.dash-stats .card{padding:12px !important;gap:8px !important}}
 </style>
 
 <!-- Aksi cepat umat -->
@@ -155,7 +160,7 @@ adminHeader('Dashboard', 'dashboard', $user);
 </div>
 
 <!-- Statistik pribadi umat -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px">
+<div class="dash-stats">
   <?php
     $myStatCards = [
       ['label' => 'Artikel Saya Terbit', 'value' => $myPublished, 'color' => 'var(--success)',
@@ -213,7 +218,10 @@ adminHeader('Dashboard', 'dashboard', $user);
 
 <?php else: ?>
 <style>
-  .dash-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+  .dash-actions{display:flex;gap:16px;margin-bottom:20px}
+  .dash-action{flex:1 1 0;min-width:0}
+  @media (max-width:1100px){.dash-actions{flex-wrap:wrap}.dash-action{flex:1 1 calc(50% - 8px)}}
+  @media (max-width:640px){.dash-action{gap:10px;padding:14px}.dash-action-icon{width:36px;height:36px}.dash-action-title{font-size:14px}.dash-action-desc{font-size:11.5px}}
   .dash-action{display:flex;align-items:center;gap:14px;padding:20px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);text-decoration:none;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
   .dash-action:hover{border-color:rgba(201,168,76,.45);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .dash-action.primary{background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.35)}
@@ -227,6 +235,8 @@ adminHeader('Dashboard', 'dashboard', $user);
   .dash-link{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);text-decoration:none;font-size:13.5px;font-weight:500;color:var(--text-primary);transition:border-color .18s ease,transform .18s ease}
   .dash-link:hover{border-color:rgba(201,168,76,.45);transform:translateY(-1px)}
   .dash-link svg{color:var(--accent);flex-shrink:0}
+  .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  @media (max-width:640px){.dash-stats{gap:10px}.dash-stats .card{padding:12px !important;gap:8px !important}}
 </style>
 
 <!-- Perlu perhatian: antrean konfirmasi artikel -->
@@ -309,7 +319,7 @@ adminHeader('Dashboard', 'dashboard', $user);
 </div>
 
 <!-- Statistik artikel -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px">
+<div class="dash-stats">
   <?php
     $adminStatCards = [
       ['label' => 'Artikel Terbit', 'value' => $totalPublished, 'color' => 'var(--success)',
