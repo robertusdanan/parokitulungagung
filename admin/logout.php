@@ -8,7 +8,7 @@ startAdminSession();
 
 // Kalau logout dipicu dari widget akun di halaman publik (Home/Artikel/dll),
 // redirect kembali ke halaman itu — bukan ke halaman login admin.
-// Kalau tidak ada (mis. logout dari dalam panel admin sendiri), tetap ke /admin.
+// Kalau tidak ada (mis. logout dari dalam panel sendiri), tetap ke /dashboard/.
 $redirectTo = safeRedirectBack($_GET['redirect'] ?? null);
 
 if (!empty($_SESSION['admin_user'])) {
