@@ -41,11 +41,16 @@ try {
             if (!$username) apiJson(['error' => 'Username wajib diisi'], 400);
             if (strlen($password) < 8) apiJson(['error' => 'Password minimal 8 karakter'], 400);
 
+            $roleInput = $body['role'] ?? ROLE_UMAT;
+            if (!in_array($roleInput, [ROLE_SUPERADMIN, ROLE_ADMIN, ROLE_UMAT], true)) {
+                apiJson(['error' => 'Role tidak dikenal'], 400);
+            }
+
             $res = $um->create([
                 'username'    => $username,
                 'email'       => trim($body['email'] ?? ''),
                 'password'    => $password,
-                'role'        => $body['role'] ?? ROLE_ADMIN,
+                'role'        => $roleInput,
                 'permissions' => $body['permissions'] ?? [],
                 'nama'        => trim($body['nama'] ?? ''),
             ], $currentUser['username']);
@@ -59,7 +64,12 @@ try {
 
             $updateData = [];
             if (isset($body['email']))       $updateData['email']       = $body['email'];
-            if (isset($body['role']))        $updateData['role']        = $body['role'];
+            if (isset($body['role'])) {
+                if (!in_array($body['role'], [ROLE_SUPERADMIN, ROLE_ADMIN, ROLE_UMAT], true)) {
+                    apiJson(['error' => 'Role tidak dikenal'], 400);
+                }
+                $updateData['role'] = $body['role'];
+            }
             if (isset($body['permissions'])) $updateData['permissions'] = $body['permissions'];
             if (!empty($body['password']))   $updateData['password']    = $body['password'];
             if (isset($body['nama']))        $updateData['nama']        = $body['nama'];

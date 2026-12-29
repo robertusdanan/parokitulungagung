@@ -1,7 +1,7 @@
 <?php
 /**
  * admin/register.php — Supabase Edition
- * Registrasi Mandiri Kontributor (Penulis Artikel + UMKM Umat)
+ * Registrasi mandiri akun umat (penulis artikel + UMKM), role umat
  */
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'username'    => $username,
                     'email'       => $email,
                     'password'    => $password,
-                    'role'        => ROLE_ADMIN,
+                    'role'        => ROLE_UMAT,
                     'permissions' => $DEFAULT_PERMISSIONS,
                     'nama'        => $nama,
                 ], 'self-register');
@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="register-logo">
       <img src="https://img.parokitulungagung.org/assets/parokitulungagung.webp" alt="Logo Paroki SMDTBA" class="register-logo-img" width="56" height="56">
       <h1>Daftar Akun</h1>
-      <p>Paroki SMDTBA Tulungagung</p>
+      <p>Umat Paroki SMDTBA Tulungagung</p>
     </div>
 
     <?php if ($success): ?>
@@ -154,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       Akun <strong><?= htmlspecialchars($success) ?></strong> berhasil dibuat.<br>
       <small style="color:var(--text-muted)">Silakan login untuk mulai menulis artikel.</small>
     </div>
-    <a href="/admin/index.php<?= $redirectTo ? '?redirect=' . urlencode($redirectTo) : '' ?>" class="btn btn-primary register-btn">Masuk Sekarang →</a>
+    <a href="/admin/index.php?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>" class="btn btn-primary register-btn">Masuk Sekarang →</a>
 
     <?php else: ?>
 
@@ -223,7 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <div class="login-link">
-      Sudah punya akun? <a href="/admin<?= $redirectTo ? '?redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
+      Sudah punya akun? <a href="/admin?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
     </div>
   </div>
 </div>

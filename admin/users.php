@@ -220,7 +220,7 @@ adminHeader('Manajemen User', 'users', $user);
               </div>
             </div>
           </td>
-          <td><span class="badge <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'badge-gold' : 'badge-blue' ?>"><?= ($u['role']??'') === ROLE_SUPERADMIN ? 'Super Admin' : 'Admin' ?></span></td>
+          <td><span class="badge <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'badge-gold' : (($u['role']??'') === ROLE_ADMIN ? 'badge-blue' : 'badge-green') ?>"><?= ($u['role']??'') === ROLE_SUPERADMIN ? 'Super Admin' : (($u['role']??'') === ROLE_ADMIN ? 'Admin' : 'Umat') ?></span></td>
           <td class="hide-mobile">
             <?php if (($u['role']??'') === ROLE_SUPERADMIN): ?>
               <span class="badge badge-gold" style="font-size:10px;padding:4px 10px">✓ Semua Akses</span>
@@ -302,8 +302,8 @@ adminHeader('Manajemen User', 'users', $user);
         </div>
         <div class="user-mob-sub"><?= e($u['nama'] ?: ($u['email'] ?? '—')) ?></div>
         <div class="user-mob-meta">
-          <span class="badge <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'badge-gold' : 'badge-blue' ?>" style="font-size:10px">
-            <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'Super Admin' : 'Admin' ?>
+          <span class="badge <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'badge-gold' : (($u['role']??'') === ROLE_ADMIN ? 'badge-blue' : 'badge-green') ?>" style="font-size:10px">
+            <?= ($u['role']??'') === ROLE_SUPERADMIN ? 'Super Admin' : (($u['role']??'') === ROLE_ADMIN ? 'Admin' : 'Umat') ?>
           </span>
           <span class="badge <?= ($u['is_active']??'1') === '0' ? 'badge-red' : 'badge-green' ?>" style="font-size:10px">
             <?= ($u['is_active']??'1') === '0' ? 'Nonaktif' : 'Aktif' ?>
@@ -361,6 +361,7 @@ adminHeader('Manajemen User', 'users', $user);
         <div class="form-group">
           <label>Role <span class="required">*</span></label>
           <select class="form-select" id="fieldRole" onchange="onRoleChange()">
+            <option value="umat">Umat</option>
             <option value="admin">Admin</option>
             <option value="superadmin">Super Admin</option>
           </select>
@@ -558,7 +559,7 @@ function collectPermissions() {
 function openAddModal() {
   document.getElementById('modalTitle').textContent = 'Tambah User';
   ['fieldId','fieldUsername','fieldEmail','fieldNama','fieldPassword'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('fieldRole').value     = 'admin';
+  document.getElementById('fieldRole').value     = 'umat';
   document.getElementById('fieldIsActive').value = '1';
   document.getElementById('pwRequired').style.display  = 'inline';
   document.getElementById('pwHint').style.display      = 'none';

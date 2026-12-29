@@ -184,6 +184,7 @@ if (!defined('PAGE_LABELS')) define('PAGE_LABELS', [
 
 if (!defined('ROLE_SUPERADMIN')) define('ROLE_SUPERADMIN', 'superadmin');
 if (!defined('ROLE_ADMIN'))      define('ROLE_ADMIN',      'admin');
+if (!defined('ROLE_UMAT'))       define('ROLE_UMAT',       'umat');
 
 if (!defined('PAGE_ACTIONS'))       define('PAGE_ACTIONS',       ['view', 'create', 'edit', 'delete']);
 if (!defined('ARTIKEL_ACTIONS'))    define('ARTIKEL_ACTIONS',    ['view', 'create', 'edit', 'delete', 'publish']);

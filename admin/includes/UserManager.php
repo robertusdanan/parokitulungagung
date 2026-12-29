@@ -125,7 +125,7 @@ class UserManager
             'username'      => $data['username'],
             'email'         => $data['email']  ?? '',
             'password_hash' => $hash,
-            'role'          => $data['role']   ?? ROLE_ADMIN,
+            'role'          => $data['role']   ?? ROLE_UMAT,
             'permissions'   => $permissions,
             'is_active'     => true,
             'created_at'    => date('Y-m-d H:i:s'),
@@ -189,24 +189,41 @@ class UserManager
         return true;
     }
 
-    public function verifyLogin(string $identifier, string $password): ?array
+    /**
+     * Cari akun berdasarkan username atau email, tanpa memeriksa password.
+     * Dipakai halaman login untuk menentukan jalur masuk (admin/umat)
+     * sebelum password diverifikasi.
+     */
+    public function findByIdentifier(string $identifier): ?array
     {
         $identifier = trim($identifier);
         if ($identifier === '') return null;
 
         if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
-            $u = $this->findByEmail($identifier) ?? $this->findByUsername($identifier);
-        } else {
-            $u = $this->findByUsername($identifier) ?? $this->findByEmail($identifier);
+            return $this->findByEmail($identifier) ?? $this->findByUsername($identifier);
         }
+        return $this->findByUsername($identifier) ?? $this->findByEmail($identifier);
+    }
 
-        if (!$u) return null;
-        if (($u['is_active'] ?? '1') !== '1') return null;
+    /**
+     * Periksa password terhadap baris akun hasil findByIdentifier().
+     * Akun nonaktif dan baris tanpa password_hash selalu gagal tertutup.
+     */
+    public function checkPassword(array $user, string $password): bool
+    {
+        if (($user['is_active'] ?? '1') !== '1') return false;
         // Baris tanpa password_hash (mis. kolom tidak ikut ter-select)
-        // tidak boleh melempar TypeError di password_verify — gagal
+        // tidak boleh melempar TypeError di password_verify, gagal
         // tertutup sebagai login salah, bukan error database.
-        if (empty($u['password_hash']) || !is_string($u['password_hash'])) return null;
-        if (!password_verify($password, $u['password_hash'])) return null;
+        if (empty($user['password_hash']) || !is_string($user['password_hash'])) return false;
+        return password_verify($password, $user['password_hash']);
+    }
+
+    public function verifyLogin(string $identifier, string $password): ?array
+    {
+        $u = $this->findByIdentifier($identifier);
+        if (!$u) return null;
+        if (!$this->checkPassword($u, $password)) return null;
         return $u;
     }
 
