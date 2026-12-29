@@ -797,6 +797,12 @@ async function loadData() {
   document.getElementById('loadingState').style.display = 'none';
   if (!res.success) { toast('Error', res.error || 'Gagal memuat data', 'error'); return; }
   allData = res.data || [];
+  // Urutan terbaru ke terlama berdasarkan tanggal album
+  allData.sort((a, b) => {
+    const ta = a['Tanggal'] || '', tb = b['Tanggal'] || '';
+    if (ta !== tb) return tb.localeCompare(ta);
+    return (b._id || 0) - (a._id || 0);
+  });
   renderTable(allData);
 }
 

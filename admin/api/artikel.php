@@ -333,6 +333,11 @@ try {
                 $art['_is_own']      = isOwnArtikel($currentUser, $art);
                 return $art;
             }, $visible);
+            // Urutan terbaru ke terlama berdasarkan tanggal ditulis
+            usort($visible, fn($a, $b) => strcmp(
+                $b['created_at'] ?? $b['updated_at'] ?? '',
+                $a['created_at'] ?? $a['updated_at'] ?? ''
+            ));
             apiJson(['success' => true, 'data' => $visible]);
             break;
 
