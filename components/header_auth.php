@@ -80,7 +80,7 @@ function render_login_portal(): void
         $currentUrl = $_SERVER['REQUEST_URI'] ?? '/';
         $loginUrl   = '/admin?redirect=' . urlencode($currentUrl);
         ?>
-        <button class="btn-login-portal" onclick="window.location.href='<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>'" title="Masuk ke Panel Admin">
+        <button class="btn-login-portal" onclick="window.location.href='<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>'" title="Masuk">
           <span class="login-dot"></span>
           <span class="login-label">Login</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true">
@@ -95,7 +95,10 @@ function render_login_portal(): void
 
     $displayName = !empty($user['nama']) ? $user['nama'] : $user['username'];
     $initial     = strtoupper(substr($displayName, 0, 1));
-    $roleLabel   = ($user['role'] === ROLE_SUPERADMIN) ? 'Super Admin' : 'Admin';
+    $roleLabel   = $user['role'] === ROLE_SUPERADMIN ? 'Super Admin'
+        : ($user['role'] === ROLE_ADMIN ? 'Admin' : 'Umat');
+    $panelLabel  = ($user['role'] === ROLE_SUPERADMIN || $user['role'] === ROLE_ADMIN)
+        ? 'Panel Admin' : 'Panel Umat';
     // Tampilkan inisial (bukan default-person.webp) jika user belum upload foto.
     $hasOwnPhoto = userHasProfilePhoto($user['id'] ?? null, $user['username'] ?? null);
     ?>
@@ -118,7 +121,7 @@ function render_login_portal(): void
         </svg>
       </button>
 
-      <div class="admin-dropdown" id="adminDropdown" role="menu" aria-label="Menu akun admin">
+      <div class="admin-dropdown" id="adminDropdown" role="menu" aria-label="Menu akun">
         <div class="admin-dropdown-header">
           <span class="admin-avatar admin-avatar-lg">
             <span class="admin-avatar-face">
@@ -151,7 +154,7 @@ function render_login_portal(): void
 
         <a href="/admin/dashboard.php" class="admin-dropdown-item" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Panel Admin</span>
+          <span><?= htmlspecialchars($panelLabel, ENT_QUOTES, 'UTF-8') ?></span>
         </a>
 
         <div class="admin-dropdown-sep"></div>

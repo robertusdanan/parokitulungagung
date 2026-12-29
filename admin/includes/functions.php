@@ -254,7 +254,7 @@ function adminHeader(string $pageTitle, string $activePage, array $user): void {
         </div>
         <div style="min-width:0">
           <div class="user-name"><?= e(!empty($user['nama']) ? $user['nama'] : $user['username']) ?></div>
-          <div class="user-role" title="Login: <?= e($user['username']) ?>"><?= $user['role'] === ROLE_SUPERADMIN ? 'Super Admin' : 'Admin' ?></div>
+          <div class="user-role" title="Login: <?= e($user['username']) ?>"><?= $user['role'] === ROLE_SUPERADMIN ? 'Super Admin' : ($user['role'] === ROLE_ADMIN ? 'Admin' : 'Umat') ?></div>
         </div>
       </a>
       <a href="/admin/logout.php" class="btn-logout" title="Logout">

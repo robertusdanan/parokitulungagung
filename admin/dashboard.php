@@ -100,7 +100,7 @@ adminHeader('Dashboard', 'dashboard', $user);
   </div>
   <div class="card" style="padding:20px">
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);margin-bottom:8px">Role Anda</div>
-    <div style="font-size:18px;font-weight:700;color:var(--text-primary)"><?= $isSuperadmin ? 'Super Admin' : 'Admin' ?></div>
+    <div style="font-size:18px;font-weight:700;color:var(--text-primary)"><?= $isSuperadmin ? 'Super Admin' : ($user['role'] === ROLE_ADMIN ? 'Admin' : 'Umat') ?></div>
     <div style="font-size:12px;color:var(--text-secondary);margin-top:4px"><?= e($user['username']) ?></div>
   </div>
 </div>

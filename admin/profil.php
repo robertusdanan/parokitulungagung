@@ -327,7 +327,7 @@ adminHeader('Pengaturan Profil', 'profil', $user);
 
     <div class="avatar-name" id="avatarName"><?= e($user['nama'] ?? $user['username']) ?></div>
     <div class="avatar-role">
-      <?= $user['role'] === ROLE_SUPERADMIN ? 'Super Admin' : 'Admin' ?>
+      <?= $user['role'] === ROLE_SUPERADMIN ? 'Super Admin' : ($user['role'] === ROLE_ADMIN ? 'Admin' : 'Umat') ?>
     </div>
     <div class="avatar-email" id="avatarEmail"><?= e($user['email'] ?? '—') ?></div>
     <div id="avatarJabatan" style="font-size:12px;color:var(--accent);margin-top:6px;font-weight:600;<?= empty($user['jabatan']) ? 'display:none;' : '' ?>">
