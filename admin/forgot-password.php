@@ -11,7 +11,7 @@ require_once __DIR__ . '/includes/Mailer.php';
 
 startAdminSession();
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: /admin/dashboard.php'); exit;
+    header('Location: /dashboard/dashboard.php'); exit;
 }
 
 $error   = '';
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $resetUrl = ($isHttps ? 'https' : 'http')
                           . '://' . $_SERVER['HTTP_HOST']
-                          . '/admin/reset-password.php?token=' . $token;
+                          . '/dashboard/reset-password.php?token=' . $token;
 
                 $htmlBody = _buildResetEmail(
                     $user['nama'] ?: $user['username'],
@@ -161,7 +161,7 @@ if (!function_exists('e')) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/dashboard/css/admin.css">
 </head>
 <body>
 <div class="login-page">
@@ -207,7 +207,7 @@ if (!function_exists('e')) {
     <?php endif; ?>
 
     <div style="text-align:center;margin-top:18px">
-      <a href="/admin" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
+      <a href="/dashboard/" style="font-size:12.5px;color:var(--text-muted);text-decoration:none">
         ← Kembali ke Login
       </a>
     </div>

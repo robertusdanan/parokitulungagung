@@ -17,7 +17,7 @@ startAdminSession();
 $redirectTo = safeRedirectBack($_POST['redirect'] ?? $_GET['redirect'] ?? null);
 
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: ' . ($redirectTo ?: '/admin/dashboard.php'));
+    header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
     exit;
 }
 
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $logger->log($_SESSION['admin_user'], 'LOGIN', 'auth',
                         'Login berhasil (jalur ' . $jalurPost . ')');
 
-                    header('Location: ' . ($redirectTo ?: '/admin/dashboard.php'));
+                    header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
                     exit;
                 } else {
                     $attempts[] = $now;
@@ -153,7 +153,7 @@ $subtitle = $jalur === 'admin' ? 'Panel Admin Paroki'
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/dashboard/css/admin.css">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     /* Pilihan jalur login: tombol kartu lembut */
@@ -273,7 +273,7 @@ $subtitle = $jalur === 'admin' ? 'Panel Admin Paroki'
           <span id="loginSubmitLabel">Menunggu verifikasi…</span>
         </button>
         <div style="text-align:right;margin-top:8px">
-          <a href="/admin/forgot-password.php" style="font-size:12px;color:var(--text-muted);text-decoration:none">
+          <a href="/dashboard/forgot-password.php" style="font-size:12px;color:var(--text-muted);text-decoration:none">
             Lupa password?
           </a>
         </div>
@@ -310,7 +310,7 @@ $subtitle = $jalur === 'admin' ? 'Panel Admin Paroki'
         </div>
         <button type="submit" class="btn btn-primary login-btn">Masuk</button>
         <div style="text-align:right;margin-top:8px">
-          <a href="/admin/forgot-password.php" style="font-size:12px;color:var(--text-muted);text-decoration:none">
+          <a href="/dashboard/forgot-password.php" style="font-size:12px;color:var(--text-muted);text-decoration:none">
             Lupa password?
           </a>
         </div>
@@ -322,7 +322,7 @@ $subtitle = $jalur === 'admin' ? 'Panel Admin Paroki'
         <div style="flex:1;height:1px;background:var(--border)"></div>
       </div>
 
-      <a href="/admin/register.php<?= $redirectTo ? '?redirect=' . urlencode($redirectTo) : '' ?>" class="btn btn-secondary"
+      <a href="/dashboard/register.php<?= $redirectTo ? '?redirect=' . urlencode($redirectTo) : '' ?>" class="btn btn-secondary"
          style="width:100%;justify-content:center;padding:10px;font-size:14px;text-decoration:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
           <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>

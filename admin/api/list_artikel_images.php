@@ -13,7 +13,7 @@ adminBoot();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
-header('Service-Worker-Allowed: /admin/');
+header('Service-Worker-Allowed: /dashboard/');
 header('Vary: X-Requested-With');
 apiRequireLogin();
 

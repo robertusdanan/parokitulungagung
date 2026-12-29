@@ -825,7 +825,7 @@ async function loadData() {
   document.getElementById('tableContainer').style.display = 'none';
   document.getElementById('emptyState').style.display = 'none';
   try {
-    const res = await apiPost('/admin/api/sheets.php', { action: 'list', page: PAGE });
+    const res = await apiPost('/dashboard/api/sheets.php', { action: 'list', page: PAGE });
     if (!res.success) throw new Error(res.error);
     allData = res.data || [];
     document.getElementById('badgeAgenda').textContent = allData.length;
@@ -925,7 +925,7 @@ async function submitAgendaForm() {
         hari_libur: document.getElementById('fieldHariLibur').value,
     };
     btnLoading(btn, true);
-    const res = await apiPost('/admin/api/sheets.php', { action: isEdit?'update':'create', page: PAGE, id: editAgendaRow, data });
+    const res = await apiPost('/dashboard/api/sheets.php', { action: isEdit?'update':'create', page: PAGE, id: editAgendaRow, data });
     btnLoading(btn, false);
     if (res.success) { toast('Berhasil', isEdit?'Data diperbarui':'Agenda ditambahkan', 'success'); closeModal('formModal'); loadData(); }
     else toast('Error', res.error, 'error');
@@ -935,7 +935,7 @@ async function deleteAgendaRow(rowNum) {
     if (!can('delete', 'agenda')) { toast('Akses Ditolak','Tidak ada izin hapus','error'); return; }
     const row = allData.find(r => r._id === rowNum);
     confirmDialog('Hapus Agenda?', `"${row?.['judul']||'agenda ini'}" akan dihapus.`, async () => {
-        const res = await apiPost('/admin/api/sheets.php', { action:'delete', page: PAGE, id: rowNum });
+        const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page: PAGE, id: rowNum });
         if (res.success) { toast('Berhasil','Dihapus','success'); loadData(); }
         else toast('Error', res.error, 'error');
     });
@@ -955,7 +955,7 @@ function extColor(ext) { return EXT_COLORS[ext.toLowerCase()] || '#546e7a'; }
 async function loadDokumen() {
     document.getElementById('dokumenLoadingState').style.display = 'block';
     document.getElementById('dokumenTableContainer').style.display = 'none';
-    const res = await apiPost('/admin/api/sheets.php', { action: 'list', page: 'dokumen_paroki' });
+    const res = await apiPost('/dashboard/api/sheets.php', { action: 'list', page: 'dokumen_paroki' });
     document.getElementById('dokumenLoadingState').style.display = 'none';
     if (!res.success) {
         if ((res.error||'').toLowerCase().includes('does not exist') || (res.error||'').toLowerCase().includes('relation')) {
@@ -1114,7 +1114,7 @@ async function submitDokumenForm() {
         try {
             await new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
-                xhr.open('POST', '/admin/api/upload.php');
+                xhr.open('POST', '/dashboard/api/upload.php');
                 xhr.upload.onprogress = function(e) {
                     if (e.lengthComputable) { const pct = Math.round(e.loaded/e.total*100); pb.style.width = pct + '%'; pt.textContent = 'Mengunggah... ' + pct + '%'; }
                 };
@@ -1139,11 +1139,11 @@ async function submitDokumenForm() {
             aktif: document.getElementById('dkFieldAktif').value === 'true',
         }
     };
-    const res = await apiPost('/admin/api/sheets.php', payload);
+    const res = await apiPost('/dashboard/api/sheets.php', payload);
     btnLoading(btn, false);
     if (res.success) {
         if (isEdit && dkChosenFile && namaFileLama && namaFileLama !== namaFile) {
-            try { await apiPost('/admin/api/delete_file.php', { nama_file: namaFileLama, dest: 'downloads' }); } catch(e) { console.warn('File lama gagal dihapus:', e); }
+            try { await apiPost('/dashboard/api/delete_file.php', { nama_file: namaFileLama, dest: 'downloads' }); } catch(e) { console.warn('File lama gagal dihapus:', e); }
         }
         toast('Berhasil', isEdit ? 'Dokumen diperbarui' : 'Dokumen berhasil diupload', 'success');
         closeModal('dokumenModal'); dkResetDropZone(); await loadDokumen();
@@ -1154,10 +1154,10 @@ async function deleteDokumen(id) {
     if (!can('delete', 'dokumen_paroki')) { toast('Akses Ditolak','Tidak ada izin hapus','error'); return; }
     const dk = allDokumen.find(d => d._id === id);
     confirmDialog('Hapus Dokumen?', `"${dk?.judul||'dokumen ini'}" akan dihapus beserta filenya.`, async () => {
-        const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:'dokumen_paroki', id });
+        const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'dokumen_paroki', id });
         if (!res.success) { toast('Error', res.error, 'error'); return; }
         if (dk?.nama_file) {
-            try { await apiPost('/admin/api/delete_file.php', { nama_file: dk.nama_file, dest: 'downloads' }); } catch(e) { console.warn('File fisik gagal dihapus:', e); }
+            try { await apiPost('/dashboard/api/delete_file.php', { nama_file: dk.nama_file, dest: 'downloads' }); } catch(e) { console.warn('File fisik gagal dihapus:', e); }
         }
         toast('Berhasil','Dokumen dan file berhasil dihapus','success'); loadDokumen();
     });
@@ -1172,7 +1172,7 @@ async function loadPetugas() {
     document.getElementById('petugasTableContainer').style.display = 'none';
     document.getElementById('petugasEmptyState').style.display = 'none';
 
-    const res = await apiPost('/admin/api/sheets.php', { action: 'list', page: PT_PAGE });
+    const res = await apiPost('/dashboard/api/sheets.php', { action: 'list', page: PT_PAGE });
     document.getElementById('petugasLoadingState').style.display = 'none';
 
     if (!res.success) {
@@ -1357,7 +1357,7 @@ async function submitPetugasForm() {
         try {
             await new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
-                xhr.open('POST', '/admin/api/upload.php');
+                xhr.open('POST', '/dashboard/api/upload.php');
                 xhr.upload.onprogress = function(e) {
                     if (e.lengthComputable) { const pct = Math.round(e.loaded/e.total*100); pb.style.width = pct + '%'; pt.textContent = 'Mengunggah... ' + pct + '%'; }
                 };
@@ -1386,13 +1386,13 @@ async function submitPetugasForm() {
         }
     };
 
-    const res = await apiPost('/admin/api/sheets.php', payload);
+    const res = await apiPost('/dashboard/api/sheets.php', payload);
     btnLoading(btn, false);
 
     if (res.success) {
         // Hapus gambar lama dari server jika ada gambar baru saat edit
         if (isEdit && ptChosenFile && namaFileLama && namaFileLama !== namaFile) {
-            try { await apiPost('/admin/api/delete_file.php', { nama_file: namaFileLama, dest: 'jadwal_petugas' }); }
+            try { await apiPost('/dashboard/api/delete_file.php', { nama_file: namaFileLama, dest: 'jadwal_petugas' }); }
             catch(e) { console.warn('Gambar lama gagal dihapus:', e); }
         }
         toast('Berhasil', isEdit ? 'Jadwal diperbarui' : 'Jadwal berhasil diupload', 'success');
@@ -1458,11 +1458,11 @@ async function deletePetugas(id) {
         `"${p?.judul||'jadwal ini'}" akan dihapus beserta gambarnya dari server.`,
         async () => {
             // 1. Hapus record dari Supabase
-            const res = await apiPost('/admin/api/sheets.php', { action:'delete', page: PT_PAGE, id });
+            const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page: PT_PAGE, id });
             if (!res.success) { toast('Error', res.error, 'error'); return; }
             // 2. Hapus file gambar fisik dari server
             if (p?.nama_file) {
-                try { await apiPost('/admin/api/delete_file.php', { nama_file: p.nama_file, dest: 'jadwal_petugas' }); }
+                try { await apiPost('/dashboard/api/delete_file.php', { nama_file: p.nama_file, dest: 'jadwal_petugas' }); }
                 catch(e) { console.warn('Gambar fisik gagal dihapus:', e); }
             }
             toast('Berhasil','Jadwal dan gambar berhasil dihapus','success');

@@ -17,7 +17,7 @@ startAdminSession();
 $redirectTo = safeRedirectBack($_POST['redirect'] ?? $_GET['redirect'] ?? null);
 
 if (!empty($_SESSION['admin_user'])) {
-    header('Location: ' . ($redirectTo ?: '/admin/dashboard.php'));
+    header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
     exit;
 }
 
@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $logger->log($_SESSION['admin_user'], 'LOGIN', 'auth',
                     'Login otomatis setelah pendaftaran');
 
-                header('Location: ' . ($redirectTo ?: '/admin/dashboard.php'));
+                header('Location: ' . ($redirectTo ?: '/dashboard/dashboard.php'));
                 exit;
             }
         } catch (Throwable $e) {
@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/dashboard/css/admin.css">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     .register-page{min-height:100vh;background:var(--bg-main);display:flex;align-items:center;justify-content:center;padding:24px 20px;position:relative;overflow:hidden}
@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <div class="login-link">
-      Sudah punya akun? <a href="/admin?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
+      Sudah punya akun? <a href="/dashboard/?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
     </div>
   </div>
 </div>
@@ -437,7 +437,7 @@ function checkAvailability(field,value){
   var seq=++availabilitySeq[field];
   var payload={};
   payload[field]=value;
-  fetch('/admin/api/check-availability.php',{
+  fetch('/dashboard/api/check-availability.php',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(payload)

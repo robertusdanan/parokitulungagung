@@ -303,7 +303,7 @@ adminHeader('Master Data', 'master', $user);
   </div>
 </div>
 
-<script src="/admin/js/foto-picker.js"></script>
+<script src="/dashboard/js/foto-picker.js"></script>
 <script>
 const CAN_EDIT   = <?= json_encode($canEdit) ?>;
 const CAN_DELETE = <?= json_encode($canDelete) ?>;
@@ -343,7 +343,7 @@ let allLingk = [], editLingkId = null;
 async function loadLingkungan() {
   document.getElementById('loadingLingk').style.display = 'block';
   document.getElementById('tableLingkWrap').style.display = 'none';
-  const res = await apiPost('/admin/api/sheets.php', { action:'list', page:'master_lingkungan' });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_lingkungan' });
   document.getElementById('loadingLingk').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
   allLingk = res.data || [];
@@ -409,7 +409,7 @@ async function saveLingkungan() {
   const nama = document.getElementById('lingkNama').value.trim();
   if (!wil || !nama) { toast('Error','Wilayah dan Nama wajib diisi','error'); return; }
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets.php', {
     action: id ? 'update' : 'create', page: 'master_lingkungan',
     ...(id && {id}),
     data: { 'Wilayah': wil, 'Lingkungan': nama }
@@ -422,7 +422,7 @@ async function saveLingkungan() {
 async function deleteLingkungan(id) {
   const r = allLingk.find(x => x._id === id);
   confirmDialog('Hapus Lingkungan?', `"${r?.['Lingkungan']||'data ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:'master_lingkungan', id });
+    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'master_lingkungan', id });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadLingkungan(); }
     else toast('Error',res.error,'error');
   });
@@ -436,7 +436,7 @@ let allKoor = [], editKoorId = null;
 async function loadKoordinator() {
   document.getElementById('loadingKoor').style.display = 'block';
   document.getElementById('tableKoorWrap').style.display = 'none';
-  const res = await apiPost('/admin/api/sheets.php', { action:'list', page:'master_koordinator' });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_koordinator' });
   document.getElementById('loadingKoor').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
   allKoor = res.data || [];
@@ -530,7 +530,7 @@ async function saveKoordinator() {
   const foto = document.getElementById('koorFotoValue').value;
   if (!nama) { toast('Error','Nama wajib diisi','error'); return; }
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets.php', {
     action: id ? 'update' : 'create', page: 'master_koordinator',
     ...(id && {id}),
     data: { 'Nama': nama, 'Periode': per, 'Foto': foto }
@@ -543,7 +543,7 @@ async function saveKoordinator() {
 async function deleteKoordinator(id) {
   const r = allKoor.find(x => x._id === id);
   confirmDialog('Hapus Koordinator?', `"${r?.['Nama']||'data ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:'master_koordinator', id });
+    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'master_koordinator', id });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadKoordinator(); }
     else toast('Error',res.error,'error');
   });
@@ -557,7 +557,7 @@ let allBidang = [], editBidangId = null;
 async function loadBidang() {
   document.getElementById('loadingBidang').style.display = 'block';
   document.getElementById('tableBidangWrap').style.display = 'none';
-  const res = await apiPost('/admin/api/sheets.php', { action:'list', page:'master_bidang' });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:'master_bidang' });
   document.getElementById('loadingBidang').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
   allBidang = res.data || [];
@@ -628,7 +628,7 @@ async function saveBidang() {
   const nama = document.getElementById('bidangNama').value.trim();
   if (!tipe || !nama) { toast('Error','Tipe dan Nama wajib diisi','error'); return; }
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets.php', {
     action: id ? 'update' : 'create', page: 'master_bidang',
     ...(id && {id}),
     data: { 'Tipe': tipe, 'Bidang': nama, 'Periode': per }
@@ -641,7 +641,7 @@ async function saveBidang() {
 async function deleteBidang(id) {
   const r = allBidang.find(x => x._id === id);
   confirmDialog('Hapus Bidang?', `"${r?.['Bidang']||'data ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:'master_bidang', id });
+    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'master_bidang', id });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadBidang(); }
     else toast('Error',res.error,'error');
   });

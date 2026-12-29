@@ -258,7 +258,7 @@ window.openTab = function (evt, tabName) {
    ============================================================ */
 window.openWhatsApp = function () {
   // Dialihkan ke halaman registrasi (tidak lagi ke WhatsApp)
-  window.location.href = '/admin/register.php';
+  window.location.href = '/dashboard/register.php';
 };
 
 /* ============================================================

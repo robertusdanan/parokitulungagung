@@ -223,7 +223,7 @@ let allData = [], editId = null;
 async function loadData() {
   document.getElementById('loadingState').style.display = 'block';
   document.getElementById('umkmGrid').style.display     = 'none';
-  const res = await apiPost('/admin/api/sheets.php', { action:'list', page:'umkm' });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:'umkm' });
   document.getElementById('loadingState').style.display = 'none';
   if (!res.success) { toast('Error', res.error, 'error'); return; }
 
@@ -316,7 +316,7 @@ async function processFile(file) {
   const fd = new FormData(); fd.append('image', file);
   try {
     progBar.style.width='60%';
-    const res  = await fetch('/admin/api/upload_umkm.php', { method:'POST', body:fd });
+    const res  = await fetch('/dashboard/api/upload_umkm.php', { method:'POST', body:fd });
     progBar.style.width='100%';
     const data = await res.json();
     if (data.success) {
@@ -413,7 +413,7 @@ async function submitForm() {
   if (isEdit) delete data['created_by'];
 
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/sheets.php', {
+  const res = await apiPost('/dashboard/api/sheets.php', {
     action: isEdit ? 'update' : 'create', page:'umkm',
     ...(id && {id}), data
   });
@@ -435,7 +435,7 @@ async function setStatus(id, newStatus) {
       ? `"${r?.['judul']||'item ini'}" akan tampil di website.`
       : `"${r?.['judul']||'item ini'}" akan disembunyikan dari website.`,
     async () => {
-      const res = await apiPost('/admin/api/sheets.php', {
+      const res = await apiPost('/dashboard/api/sheets.php', {
         action:'update', page:'umkm', id,
         data: {
           'status' : newStatus,
@@ -454,7 +454,7 @@ async function deleteItem(id) {
   const r = allData.find(x=>x._id===id);
   if (!CAN_SEE_ALL && r?.['created_by'] !== MY_USERNAME) { toast('Akses Ditolak','Anda hanya bisa menghapus milik sendiri','error'); return; }
   confirmDialog('Hapus Promosi?', `"${r?.['judul']||'item ini'}" akan dihapus permanen.`, async () => {
-    const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:'umkm', id });
+    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:'umkm', id });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadData(); }
     else toast('Error', res.error, 'error');
   });

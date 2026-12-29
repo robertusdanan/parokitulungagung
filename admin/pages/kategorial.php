@@ -882,7 +882,7 @@ async function pengUpload(id, input) {
     const form = new FormData();
     form.append('file', renamed);
     form.append('folder', 'person');
-    const resp = await fetch('/admin/api/upload_image.php', { method:'POST', body:form, credentials:'same-origin' });
+    const resp = await fetch('/dashboard/api/upload_image.php', { method:'POST', body:form, credentials:'same-origin' });
     const data = await resp.json();
     const errText = data.detail ? `${data.error || 'Upload gagal'} (${data.detail})` : (data.error || 'Upload gagal');
     if (!data.success) { toast('Error', errText, 'error'); return; }
@@ -1052,7 +1052,7 @@ async function saveKategorial() {
   if (isNew) payload.is_new = true;
 
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/kategorial.php', payload);
+  const res = await apiPost('/dashboard/api/kategorial.php', payload);
   btnLoading(btn, false);
 
   if (res.success) {
@@ -1076,7 +1076,7 @@ function deleteKategorial(slug, nama) {
   confirmDialog('Hapus Data Profil?',
     `Data profil "<strong>${escHtml(nama)}</strong>" akan dihapus permanen dari Supabase.${extraNote}<br><br><span style="color:var(--danger);font-size:12px">Tindakan ini tidak bisa dibatalkan.</span>`,
     async () => {
-      const res = await apiPost('/admin/api/kategorial.php', {action:'delete', slug});
+      const res = await apiPost('/dashboard/api/kategorial.php', {action:'delete', slug});
       if (res.success) { toast('Berhasil',`"${nama}" dihapus`,'success'); setTimeout(()=>location.reload(),900); }
       else toast('Error', res.error||'Gagal menghapus', 'error');
     }
@@ -1110,7 +1110,7 @@ async function uploadImage(file, type) {
   picker.style.position='relative'; picker.appendChild(overlay);
   try {
     const form=new FormData(); form.append('file',file); form.append('folder',type==='banner'?'banner':'icon_kategorial');
-    const resp=await fetch('/admin/api/upload_image.php',{method:'POST',body:form,credentials:'same-origin'});
+    const resp=await fetch('/dashboard/api/upload_image.php',{method:'POST',body:form,credentials:'same-origin'});
     const data=await resp.json();
     if(!data.success){toast('Error',data.error||'Upload gagal','error');return;}
     document.getElementById(type==='banner'?'fieldBanner':'fieldIcon').value=data.url;
@@ -1230,7 +1230,7 @@ async function loadMediaGallery(page=1) {
   try {
     // Tentukan folder: banner, person, atau icon_kategorial
     const folder = _mediaCurrent==='banner' ? 'banner' : (_mediaCurrent==='person' ? 'person' : 'icon_kategorial');
-    const res=await fetch(`/admin/api/list_images.php?folder=${folder}&page=${page}`,{credentials:'same-origin'});
+    const res=await fetch(`/dashboard/api/list_images.php?folder=${folder}&page=${page}`,{credentials:'same-origin'});
     const data=await res.json();
     loading.style.display='none';
     if(!data.success||!data.images?.length){empty.style.display='block';return;}
@@ -1326,7 +1326,7 @@ async function mediaUploadOne(file) {
   const progInt=setInterval(()=>{if(bar){const w=parseFloat(bar.style.width||0);bar.style.width=Math.min(w+Math.random()*20,85)+'%';}},180);
   try {
     const form=new FormData(); form.append('file',file); form.append('folder',_mediaCurrent==='banner'?'banner':'icon_kategorial');
-    const resp=await fetch('/admin/api/upload_image.php',{method:'POST',body:form,credentials:'same-origin'});
+    const resp=await fetch('/dashboard/api/upload_image.php',{method:'POST',body:form,credentials:'same-origin'});
     const data=await resp.json();
     clearInterval(progInt); if(bar) bar.style.width='100%';
     const st=document.getElementById('st_'+safeId);

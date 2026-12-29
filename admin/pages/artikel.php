@@ -296,7 +296,7 @@ adminHeader('Kelola Artikel', 'artikel', $user);
     <p>Tulis, edit, dan publish artikel paroki</p>
   </div>
   <?php if ($canCreate): ?>
-  <a href="/admin/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
+  <a href="/dashboard/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
      class="btn btn-primary btn-tulis-desktop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
       <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -388,7 +388,7 @@ adminHeader('Kelola Artikel', 'artikel', $user);
     </svg>
     <p>Belum ada artikel di menu ini.</p>
     <?php if ($canCreate): ?>
-    <a href="/admin/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
+    <a href="/dashboard/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
        class="btn btn-primary" style="margin-top:12px">
       Tulis Artikel Pertama
     </a>
@@ -398,7 +398,7 @@ adminHeader('Kelola Artikel', 'artikel', $user);
 
 <?php if ($canCreate): ?>
 <!-- FAB tulis artikel — mobile only -->
-<a href="/admin/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
+<a href="/dashboard/pages/artikel-editor.php?menu=<?= e($activeMenu) ?>"
    class="fab-write" title="Tulis Artikel Baru">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="22" height="22">
     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
@@ -479,7 +479,7 @@ async function loadData() {
   document.getElementById('tableContainer').style.display = 'none';
   document.getElementById('emptyState').style.display = 'none';
   try {
-    const res = await apiPost('/admin/api/artikel.php', { action: 'list', menu: ACTIVE_MENU });
+    const res = await apiPost('/dashboard/api/artikel.php', { action: 'list', menu: ACTIVE_MENU });
     if (!res.success) throw new Error(res.error);
     allData = res.data || [];
     const el = document.getElementById('cnt_' + ACTIVE_MENU);
@@ -577,7 +577,7 @@ function renderTable(data) {
     const tgl = (art.tanggal || art.created_at || '').substring(0, 10);
 
     const btnEdit = art._can_edit
-      ? `<a href="/admin/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${artId}"
+      ? `<a href="/dashboard/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${artId}"
             class="btn btn-icon btn-sm" title="Edit">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 width="14" height="14">
@@ -683,7 +683,7 @@ function renderCards(data) {
 
     // Tombol aksi — teks + ikon agar mudah disentuh
     const btnEdit = art._can_edit
-      ? `<a href="/admin/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${artId}"
+      ? `<a href="/dashboard/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${artId}"
             class="art-card-btn edit">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 width="12" height="12">
@@ -759,7 +759,7 @@ async function togglePublish(id, action) {
       : 'Artikel akan disembunyikan dari website.',
     async () => {
       try {
-        const res = await apiPost('/admin/api/artikel.php', { action, menu: ACTIVE_MENU, id });
+        const res = await apiPost('/dashboard/api/artikel.php', { action, menu: ACTIVE_MENU, id });
         if (!res.success) throw new Error(res.error);
         toast('Berhasil',
           action === 'publish' ? 'Artikel dipublish.' : 'Artikel di-unpublish.',
@@ -773,7 +773,7 @@ async function togglePublish(id, action) {
 async function delArtikel(id, judul) {
   confirmDialog('Hapus Artikel?', `"${judul}" akan dihapus permanen.`, async () => {
     try {
-      const res = await apiPost('/admin/api/artikel.php', { action: 'delete', menu: ACTIVE_MENU, id });
+      const res = await apiPost('/dashboard/api/artikel.php', { action: 'delete', menu: ACTIVE_MENU, id });
       if (!res.success) throw new Error(res.error);
       toast('Berhasil', 'Artikel dihapus.', 'success');
       loadData();
@@ -785,7 +785,7 @@ async function delArtikel(id, judul) {
 document.addEventListener('DOMContentLoaded', function() {
   loadData();
   ALLOWED_MENUS.forEach(m => {
-    apiPost('/admin/api/artikel.php', { action: 'list', menu: m })
+    apiPost('/dashboard/api/artikel.php', { action: 'list', menu: m })
       .then(r => {
         if (r.success) {
           const el = document.getElementById('cnt_' + m);
@@ -817,7 +817,7 @@ async function submitRejectArticle() {
   btn.disabled = true;
   btn.textContent = 'Menyimpan…';
   try {
-    const res = await apiPost('/admin/api/artikel.php', {
+    const res = await apiPost('/dashboard/api/artikel.php', {
       action: 'reject',
       menu: ACTIVE_MENU,
       id,
@@ -842,7 +842,7 @@ function openViewNotesModal(data) {
   document.getElementById('viewNotesContent').textContent = data.catatan || '(Tidak ada catatan terlampir)';
   const reviewerText = data.reviewer ? `Dari Redaksi (${escHtml(data.reviewer)}):` : 'Dari Redaksi:';
   document.getElementById('viewNotesReviewerInfo').textContent = reviewerText;
-  document.getElementById('viewNotesEditLink').href = `/admin/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${data.id}`;
+  document.getElementById('viewNotesEditLink').href = `/dashboard/pages/artikel-editor.php?menu=${ACTIVE_MENU}&id=${data.id}`;
   document.getElementById('modalViewNotes').classList.add('open');
 }
 function closeViewNotesModal() {

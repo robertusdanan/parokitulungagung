@@ -1,6 +1,6 @@
 <?php
 /**
- * /admin/api/delete_file.php
+ * /dashboard/api/delete_file.php
  * Endpoint untuk menghapus file fisik dari folder /public/{dest}/
  *
  * POST params (JSON body):

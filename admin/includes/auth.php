@@ -76,13 +76,13 @@ function requireLogin(): array
     if (empty($_SESSION['admin_user'])) {
         $uri = $_SERVER['REQUEST_URI'] ?? '';
         $redirectParam = safeRedirectBack($uri) ? '?redirect=' . urlencode($uri) : '';
-        header('Location: /admin/index.php' . $redirectParam); exit;
+        header('Location: /dashboard/index.php' . $redirectParam); exit;
     }
     if (!empty($_SESSION['admin_expire']) && time() > $_SESSION['admin_expire']) {
         session_destroy();
         $uri = $_SERVER['REQUEST_URI'] ?? '';
         $redirectParam = safeRedirectBack($uri) ? '&redirect=' . urlencode($uri) : '';
-        header('Location: /admin/index.php?expired=1' . $redirectParam); exit;
+        header('Location: /dashboard/index.php?expired=1' . $redirectParam); exit;
     }
     $_SESSION['admin_expire'] = time() + SESSION_LIFETIME;
     return $_SESSION['admin_user'];
@@ -244,5 +244,5 @@ function renderAccessDenied(): string
     .box{text-align:center;padding:40px;}h1{font-size:48px;margin:0;color:#e63946;}
     p{color:#aaa;}a{color:#a8dadc;}</style></head>
     <body><div class="box"><h1>403</h1><p>Anda tidak memiliki akses ke halaman ini.</p>
-    <a href="/admin/dashboard.php">← Kembali ke Dashboard</a></div></body></html>';
+    <a href="/dashboard/dashboard.php">← Kembali ke Dashboard</a></div></body></html>';
 }

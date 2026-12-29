@@ -636,7 +636,7 @@ function waitElement(id, callback) {
     const grid = document.getElementById('aipGrid');
     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted)"><div class="spinner" style="width:24px;height:24px;margin:0 auto 8px"></div>Memuat...</div>';
     try {
-      const res  = await fetch('/admin/api/list_artikel_images.php', {
+      const res  = await fetch('/dashboard/api/list_artikel_images.php', {
         cache: 'no-store',
         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-No-SW': '1' }
       });
@@ -665,7 +665,7 @@ function waitElement(id, callback) {
     }
     grid.innerHTML = files.map((f, i) => `
       <div class="aip-item" id="aip_item_${i}" onclick="ArtikelImagePicker._selectItem(${i},'${f.url}','${f.name}')">
-        <img src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.src='/admin/img/noimage.png'">
+        <img src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.src='/dashboard/img/noimage.png'">
         <div class="aip-item-check">✓</div>
         <div class="aip-item-name" title="${f.name}">${f.name}</div>
         <div class="aip-item-size">${f.size_kb} KB</div>
@@ -908,7 +908,7 @@ function waitElement(id, callback) {
         document.getElementById('aipProgressBar').style.width = pct + '%';
       }, 200);
 
-      const res = await fetch('/admin/api/upload_artikel.php', {
+      const res = await fetch('/dashboard/api/upload_artikel.php', {
         method: 'POST', body: fd, cache: 'no-store',
         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-No-SW': '1' }
       });

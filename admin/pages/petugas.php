@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 async function loadData() {
   document.getElementById('loadingState').style.display='block'; document.getElementById('tableContainer').style.display='none';
-  const res = await apiPost('/admin/api/sheets.php', { action:'list', page:PAGE });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:'list', page:PAGE });
   document.getElementById('loadingState').style.display='none';
   if (!res.success) { toast('Error', res.error,'error'); return; }
   allData = res.data||[]; renderTable(allData);
@@ -136,7 +136,7 @@ async function submitForm() {
   if (!document.getElementById('fieldHariTanggal').value.trim()) { toast('Error','Hari/Tanggal wajib diisi','error'); return; }
   const data = {}; Object.entries(fieldMap).forEach(([col,id]) => { const el=document.getElementById(id); data[col]=el?el.value.trim():''; });
   btnLoading(btn, true);
-  const res = await apiPost('/admin/api/sheets.php', { action:isEdit?'update':'create', page:PAGE, id:editRow, data });
+  const res = await apiPost('/dashboard/api/sheets.php', { action:isEdit?'update':'create', page:PAGE, id:editRow, data });
   btnLoading(btn, false);
   if (res.success) { toast('Berhasil',isEdit?'Data diperbarui':'Data ditambahkan','success'); closeModal('formModal'); loadData(); }
   else toast('Error', res.error,'error');
@@ -145,7 +145,7 @@ async function deleteRow(rowNum) {
   if (!can('delete')) { toast('Akses Ditolak','Tidak ada izin hapus data','error'); return; }
   const row = allData.find(r => r._id===rowNum);
   confirmDialog('Hapus Baris?', `"${row?.['HariTanggal']||'baris ini'}" akan dihapus.`, async () => {
-    const res = await apiPost('/admin/api/sheets.php', { action:'delete', page:PAGE, id:rowNum });
+    const res = await apiPost('/dashboard/api/sheets.php', { action:'delete', page:PAGE, id:rowNum });
     if (res.success) { toast('Berhasil','Dihapus','success'); loadData(); }
     else toast('Error', res.error,'error');
   });

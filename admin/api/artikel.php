@@ -529,7 +529,7 @@ try {
                             || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 
                     $host = $_SERVER['HTTP_HOST'] ?? 'www.parokitulungagung.org';
-                    $editorUrl = ($isHttps ? 'https' : 'http') . '://' . $host . '/admin/pages/artikel-editor.php?menu=' . urlencode($menu) . '&id=' . urlencode($id);
+                    $editorUrl = ($isHttps ? 'https' : 'http') . '://' . $host . '/dashboard/pages/artikel-editor.php?menu=' . urlencode($menu) . '&id=' . urlencode($id);
 
                     $emailBody = _buildArticleRevisionEmail(
                         $targetName,

@@ -109,10 +109,10 @@ $umkmAdminUrl = null;
 if (!empty($GLOBALS['__adminLoggedIn']) && !empty($GLOBALS['__adminUser'])) {
     $__u = $GLOBALS['__adminUser'];
     if ($__u['role'] === ROLE_SUPERADMIN) {
-        $umkmAdminUrl = '/admin/pages/umkm.php';
+        $umkmAdminUrl = '/dashboard/pages/umkm.php';
     } else {
         $__perms = getPermissionsMap($__u);
-        $umkmAdminUrl = array_key_exists('umkm', $__perms) ? '/admin/pages/umkm.php' : null;
+        $umkmAdminUrl = array_key_exists('umkm', $__perms) ? '/dashboard/pages/umkm.php' : null;
     }
 }
 ?>
@@ -156,7 +156,7 @@ if (!empty($GLOBALS['__adminLoggedIn']) && !empty($GLOBALS['__adminUser'])) {
       <div class="uk-cta-title">Ingin memasang iklan gratis?</div>
       <div class="uk-cta-sub">Promosikan usaha Anda kepada seluruh umat paroki.</div>
     </div>
-    <a class="uk-cta-btn" href="/admin/">
+    <a class="uk-cta-btn" href="/dashboard/">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
       Daftar di sini
     </a>

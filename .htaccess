@@ -20,6 +20,20 @@ RewriteCond %{HTTP_HOST} ^parokitulungagung\.org$ [NC]
 RewriteRule ^ https://www.parokitulungagung.org%{REQUEST_URI} [R=301,L]
 
 # =========================================================
+# PANEL: alamat publik /dashboard/ untuk folder admin/
+# =========================================================
+# Alamat lama /admin/... dialihkan permanen ke /dashboard/...
+# THE_REQUEST menjaga pengalihan hanya untuk permintaan asli
+# browser, bukan hasil rewrite internal di bawahnya.
+RewriteCond %{THE_REQUEST} \s/admin(/|\?|\s) [NC]
+RewriteRule ^admin/(.*)$ /dashboard/$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/admin(\?|\s) [NC]
+RewriteRule ^admin$ /dashboard/ [R=301,L]
+# Alamat publik /dashboard/... dilayani dari folder admin/
+RewriteRule ^dashboard/(.*)$ admin/$1 [L]
+RewriteRule ^dashboard$ /dashboard/ [R=301,L]
+
+# =========================================================
 # PROTEKSI DIREKTORI CACHE RUNTIME
 # =========================================================
 RewriteRule ^cache/runtime(/.*)?$ - [F,L]

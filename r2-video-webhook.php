@@ -88,7 +88,7 @@ if ($album === 'stories' || strpos(implode(' ', $targetKeys), 'stories/') !== fa
 }
 
 // Invalidate cache admin R2 jika ada
-$adminCacheFile = __DIR__ . '/admin/includes/R2AlbumCache.php';
+$adminCacheFile = __DIR__ . '/dashboard/includes/R2AlbumCache.php';
 if (file_exists($adminCacheFile)) {
     require_once $adminCacheFile;
     if (function_exists('r2AlbumCacheInvalidateStats')) {

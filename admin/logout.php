@@ -18,5 +18,5 @@ if (!empty($_SESSION['admin_user'])) {
     } catch (Throwable $e) {}
     session_destroy();
 }
-header('Location: ' . ($redirectTo ?: '/admin'));
+header('Location: ' . ($redirectTo ?: '/dashboard/'));
 exit;

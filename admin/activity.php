@@ -63,7 +63,7 @@ adminHeader('Log Aktivitas', 'activity', $user);
     </div>
     <div style="display:flex;gap:6px">
       <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-      <a href="/admin/activity.php" class="btn btn-secondary btn-sm">Reset</a>
+      <a href="/dashboard/activity.php" class="btn btn-secondary btn-sm">Reset</a>
     </div>
   </form>
 </div>

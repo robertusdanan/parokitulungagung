@@ -10,6 +10,7 @@ Allow: /js/
 
 # ── Area admin & backend (blokir semua) ───────────────────
 Disallow: /admin/
+Disallow: /dashboard/
 Disallow: /includes/
 Disallow: /cache/supabase/
 Disallow: /cache/runtime/
