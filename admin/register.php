@@ -22,8 +22,8 @@ if (!empty($_SESSION['admin_user'])) {
 }
 
 $error     = '';
-$success   = '';
-$emailMode = 'gmail'; // 'gmail' (nama depan saja) atau 'bebas' (email lengkap)
+$emailMode  = 'gmail'; // 'gmail' (nama depan saja) atau 'bebas' (email lengkap)
+$tanpaEmail = false;   // dicentang bila umat tidak punya Gmail
 
 $DEFAULT_PERMISSIONS = [
     'berita'   => ['create', 'edit', 'delete'],
@@ -33,7 +33,8 @@ $DEFAULT_PERMISSIONS = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $emailMode = ($_POST['email_mode'] ?? 'gmail') === 'bebas' ? 'bebas' : 'gmail';
+    $emailMode  = ($_POST['email_mode'] ?? 'gmail') === 'bebas' ? 'bebas' : 'gmail';
+    $tanpaEmail = ($_POST['tanpa_email'] ?? '') === '1';
     // ── Rate limiting: maks 5 percobaan registrasi per IP per 10 menit ─
     $ipKey     = 'rf_' . md5($_SERVER['REMOTE_ADDR'] ?? 'x');
     $cacheFile = sys_get_temp_dir() . '/' . $ipKey . '.json';
@@ -76,11 +77,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nama     = trim($_POST['nama'] ?? '');
         // Username dan email selalu huruf kecil, tanpa spasi.
         $username = strtolower(trim($_POST['username'] ?? ''));
-        // Mode gmail: form hanya menerima nama depan email, domain
-        // selalu gmail.com; nilai yang masih mengandung @ dipotong
-        // di @ pertama. Mode bebas: email lengkap apa adanya, untuk
-        // umat yang tidak punya Gmail.
-        if ($emailMode === 'bebas') {
+        // Tanpa Gmail: akun dibuat tanpa email, reset password
+        // nantinya lewat admin gereja. Mode gmail: form hanya
+        // menerima nama depan email, domain selalu gmail.com;
+        // nilai yang masih mengandung @ dipotong di @ pertama.
+        // Mode bebas: email lengkap apa adanya (form lama).
+        if ($tanpaEmail) {
+            $email      = '';
+            $emailLocal = '';
+        } elseif ($emailMode === 'bebas') {
             $email      = strtolower(trim($_POST['email'] ?? ''));
             $emailLocal = explode('@', $email)[0];
         } else {
@@ -90,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password   = $_POST['password'] ?? '';
         $confirm    = $_POST['confirm'] ?? '';
 
-    if (!$nama || !$username || !$emailLocal || !$password) {
+    if (!$nama || !$username || (!$tanpaEmail && !$emailLocal) || !$password) {
         $error = 'Semua field wajib diisi.';
     } elseif (mb_strlen($nama) > 60) {
         $error = 'Nama tampilan maksimal 60 karakter.';
@@ -98,9 +103,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Username minimal 3 dan maksimal 64 karakter.';
     } elseif (preg_match('/\s/', $username)) {
         $error = 'Username tidak boleh mengandung spasi.';
-    } elseif ($emailMode === 'gmail' && (!preg_match('/^[a-z0-9]+(\.[a-z0-9]+)*$/', $emailLocal) || strlen($emailLocal) > 64)) {
+    } elseif (!$tanpaEmail && $emailMode === 'gmail' && (!preg_match('/^[a-z0-9]+(\.[a-z0-9]+)*$/', $emailLocal) || strlen($emailLocal) > 64)) {
         $error = 'Nama depan email hanya boleh berisi huruf, angka, dan titik.';
-    } elseif ($emailMode === 'bebas' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!$tanpaEmail && $emailMode === 'bebas' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Format email tidak valid.';
     } elseif (preg_match('/\s/', $password)) {
         $error = 'Password tidak boleh mengandung spasi.';
@@ -115,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($um->findByUsername($username)) {
                 $error = "Username \"{$username}\" sudah digunakan. Pilih username lain.";
-            } elseif ($um->findByEmail($email)) {
+            } elseif (!$tanpaEmail && $um->findByEmail($email)) {
                 $error = "Email \"{$email}\" sudah terdaftar. Gunakan email lain atau login.";
             } else {
                 $newUser = $um->create([
@@ -134,7 +139,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Registrasi mandiri: ' . $nama . ' (' . $username . ')'
                 );
 
-                $success = $username;
+                // Langsung masuk setelah pendaftaran berhasil.
+                session_regenerate_id(true);
+                $_SESSION['admin_user'] = [
+                    'id'          => $newUser['id'],
+                    'username'    => $username,
+                    'email'       => $email,
+                    'role'        => ROLE_UMAT,
+                    'permissions' => $DEFAULT_PERMISSIONS,
+                    'nama'        => $nama,
+                ];
+                $_SESSION['admin_expire'] = time() + SESSION_LIFETIME;
+                $logger->log($_SESSION['admin_user'], 'LOGIN', 'auth',
+                    'Login otomatis setelah pendaftaran');
+
+                header('Location: ' . ($redirectTo ?: '/admin/dashboard.php'));
+                exit;
             }
         } catch (Throwable $e) {
             error_log('[register.php] ' . $e->getMessage());
@@ -184,13 +204,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .field-hint-error{display:none;font-size:11.5px;color:var(--danger);margin:-2px 0 6px}
     .field-hint-error.show{display:block;animation:hintIn .2s ease}
     @keyframes hintIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
-    .email-group.bebas .form-control{border-radius:var(--radius-sm);border-right:1px solid var(--border)}
-    .email-mode-row{margin-top:6px}
-    .email-mode-link{color:var(--accent);background:none;border:none;padding:0;cursor:pointer;font-family:inherit;font-size:11.5px}
-    .email-mode-link:hover{text-decoration:underline}
+    .email-group.blocked{opacity:.45}
+    .email-group.blocked .form-control,.email-group.blocked .email-suffix{cursor:not-allowed}
+    .tanpa-gmail-check{display:inline-flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer;user-select:none}
+    .tanpa-gmail-check input{position:absolute;opacity:0;width:0;height:0}
+    .tanpa-gmail-check .check-box{flex-shrink:0;width:18px;height:18px;border-radius:5px;border:1px solid var(--border);background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:center;color:#1a1208;transition:background .18s ease,border-color .18s ease}
+    .tanpa-gmail-check .check-box svg{opacity:0;transform:scale(.5);transition:opacity .15s ease,transform .15s ease}
+    .tanpa-gmail-check:hover .check-box{border-color:rgba(201,168,76,.55)}
+    .tanpa-gmail-check input:checked + .check-box{background:var(--accent);border-color:var(--accent)}
+    .tanpa-gmail-check input:checked + .check-box svg{opacity:1;transform:scale(1)}
+    .tanpa-gmail-check input:focus-visible + .check-box{outline:2px solid rgba(201,168,76,.6);outline-offset:2px}
+    .tanpa-gmail-check .check-label{font-size:12.5px;color:var(--text-secondary)}
     .email-bebas-warning{display:none;font-size:11.5px;color:var(--danger);line-height:1.5;margin-top:6px}
     .email-bebas-warning.show{display:block;animation:hintIn .2s ease}
     .register-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.3)}
+    .availability-status{display:none;font-size:11.5px;margin-top:4px}
+    .availability-status.ok{display:block;color:var(--success);animation:hintIn .2s ease}
+    .availability-status.taken{display:block;color:var(--danger);animation:hintIn .2s ease}
     .char-count{font-size:11px;color:var(--text-muted);margin-top:3px;text-align:right}
   </style>
 </head>
@@ -203,17 +233,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <h1>Daftar Akun</h1>
       <p>Umat Paroki SMDTBA Tulungagung</p>
     </div>
-
-    <?php if ($success): ?>
-    <div class="login-success">
-      <div style="font-size:28px;margin-bottom:8px">🎉</div>
-      <strong>Pendaftaran Berhasil!</strong><br>
-      Akun <strong><?= htmlspecialchars($success) ?></strong> berhasil dibuat.<br>
-      <small style="color:var(--text-muted)">Silakan login untuk mulai menulis artikel.</small>
-    </div>
-    <a href="/admin/index.php?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>" class="btn btn-primary register-btn">Masuk Sekarang →</a>
-
-    <?php else: ?>
 
     <?php if ($error): ?>
     <div class="login-error"><?= htmlspecialchars($error) ?></div>
@@ -238,25 +257,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
                placeholder="Untuk login (tidak tampil di artikel)"
                maxlength="64" required autocomplete="username" autocapitalize="none">
+        <div class="availability-status" id="usernameStatus"></div>
         <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Tanpa spasi, otomatis huruf kecil</div>
       </div>
       <div class="form-group">
         <label>Email Gmail <span style="color:var(--accent)">*</span></label>
         <div class="field-hint-error" id="emailHint"></div>
-        <div class="email-group<?= $emailMode === 'bebas' ? ' bebas' : '' ?>" id="emailGroup">
+        <div class="email-group<?= $tanpaEmail ? ' blocked' : '' ?>" id="emailGroup">
           <input type="text" name="email" id="emailLocal" class="form-control"
                  value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
-                 placeholder="<?= $emailMode === 'bebas' ? 'nama@email.com' : 'namaemailanda' ?>" required autocapitalize="none">
-          <span class="email-suffix" id="emailSuffix"<?= $emailMode === 'bebas' ? ' style="display:none"' : '' ?>>@gmail.com</span>
+                 placeholder="namaemailanda" required autocapitalize="none"<?= $tanpaEmail ? ' disabled' : '' ?>>
+          <span class="email-suffix" id="emailSuffix">@gmail.com</span>
         </div>
-        <input type="hidden" name="email_mode" id="emailMode" value="<?= e($emailMode) ?>">
-        <div class="email-bebas-warning<?= $emailMode === 'bebas' ? ' show' : '' ?>" id="emailBebasWarning">
-          Tanpa Gmail, jika lupa password tautan reset tidak bisa terkirim otomatis. Kamu harus menghubungi admin gereja.
+        <div class="availability-status" id="emailStatus"></div>
+        <div class="email-bebas-warning<?= $tanpaEmail ? ' show' : '' ?>" id="emailBebasWarning">
+          Tanpa email, jika lupa password tautan reset tidak bisa terkirim otomatis. Kamu harus menghubungi admin gereja.
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:3px<?= $emailMode === 'bebas' ? ';display:none' : '' ?>" id="emailStaticHint">Cukup nama depannya saja. Digunakan untuk reset password jika lupa</div>
-        <div class="email-mode-row">
-          <button type="button" class="email-mode-link" id="emailModeToggle"><?= $emailMode === 'bebas' ? 'Punya Gmail? Pakai Gmail saja' : 'Tidak punya Gmail?' ?></button>
-        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px<?= $tanpaEmail ? ';display:none' : '' ?>" id="emailStaticHint">Cukup nama depannya saja. Digunakan untuk reset password jika lupa</div>
+        <label class="tanpa-gmail-check">
+          <input type="checkbox" name="tanpa_email" id="tanpaEmail" value="1"<?= $tanpaEmail ? ' checked' : '' ?>>
+          <span class="check-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="check-label">Tidak punya Gmail</span>
+        </label>
       </div>
       <div class="form-group">
         <label>Password <span style="color:var(--accent)">*</span></label>
@@ -290,8 +314,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <span id="registerSubmitLabel">Menunggu verifikasi…</span>
       </button>
     </form>
-
-    <?php endif; ?>
 
     <div class="login-link">
       Sudah punya akun? <a href="/admin?jalur=umat<?= $redirectTo ? '&redirect=' . urlencode($redirectTo) : '' ?>">Masuk di sini</a>
@@ -344,31 +366,33 @@ var usernameInput=document.getElementById('usernameInput');
 if(usernameInput)usernameInput.addEventListener('input',function(){
   if(/\s/.test(this.value))showFieldHint('usernameHint','Username tidak boleh mengandung spasi.');
   setCleanedValue(this,this.value.toLowerCase().replace(/\s+/g,''));
+  if(this.value.length>=3)scheduleAvailabilityCheck('username',this.value);
+  else{usernameTaken=false;setAvailabilityStatus('usernameStatus','','');updateRegisterButton();}
 });
 var emailLocal=document.getElementById('emailLocal');
-var emailModeInput=document.getElementById('emailMode');
-function currentEmailMode(){return emailModeInput&&emailModeInput.value==='bebas'?'bebas':'gmail';}
 if(emailLocal)emailLocal.addEventListener('input',function(){
   var v=this.value;
-  if(currentEmailMode()==='gmail'&&v.indexOf('@')!==-1){
+  if(v.indexOf('@')!==-1){
     showFieldHint('emailHint','Tidak perlu menuliskan @gmail.com, cukup nama depannya saja.');
     v=v.split('@')[0];
   }
   setCleanedValue(this,v.toLowerCase().replace(/\s+/g,''));
+  if(/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(this.value))scheduleAvailabilityCheck('email',this.value+'@gmail.com');
+  else{emailTaken=false;setAvailabilityStatus('emailStatus','','');updateRegisterButton();}
 });
-var emailModeToggle=document.getElementById('emailModeToggle');
-if(emailModeToggle)emailModeToggle.addEventListener('click',function(){
-  var bebas=currentEmailMode()!=='bebas';
-  emailModeInput.value=bebas?'bebas':'gmail';
-  document.getElementById('emailGroup').classList.toggle('bebas',bebas);
-  document.getElementById('emailSuffix').style.display=bebas?'none':'';
-  document.getElementById('emailBebasWarning').classList.toggle('show',bebas);
-  document.getElementById('emailStaticHint').style.display=bebas?'none':'';
-  emailModeToggle.textContent=bebas?'Punya Gmail? Pakai Gmail saja':'Tidak punya Gmail?';
-  if(emailLocal){
-    emailLocal.placeholder=bebas?'nama@email.com':'namaemailanda';
-    if(!bebas&&emailLocal.value.indexOf('@')!==-1)emailLocal.value=emailLocal.value.split('@')[0];
+/* Kotak ceklis "Tidak punya Gmail": kolom email terblokir dan
+   peringatan merah tampil. Batalkan ceklis untuk mengisi email. */
+var tanpaEmail=document.getElementById('tanpaEmail');
+if(tanpaEmail)tanpaEmail.addEventListener('change',function(){
+  var blocked=this.checked;
+  if(emailLocal)emailLocal.disabled=blocked;
+  document.getElementById('emailGroup').classList.toggle('blocked',blocked);
+  document.getElementById('emailBebasWarning').classList.toggle('show',blocked);
+  document.getElementById('emailStaticHint').style.display=blocked?'none':'';
+  if(blocked){emailTaken=false;setAvailabilityStatus('emailStatus','','');updateRegisterButton();}
+  if(!blocked&&emailLocal){
     emailLocal.focus();
+    if(/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(emailLocal.value))scheduleAvailabilityCheck('email',emailLocal.value+'@gmail.com');
   }
 });
 
@@ -378,10 +402,60 @@ var registerLabel=document.getElementById('registerSubmitLabel');
 var registerTurnstileState='loading';
 function setRegisterTurnstileState(state){
   registerTurnstileState=state;
+  updateRegisterButton();
+}
+function updateRegisterButton(){
   if(!registerBtn)return;
-  if(state==='success'){registerBtn.disabled=false;registerLabel.textContent='Daftar';}
-  else if(state==='error'){registerBtn.disabled=false;registerLabel.textContent='Coba Lagi';}
-  else{registerBtn.disabled=true;registerLabel.textContent='Menunggu verifikasi…';}
+  if(registerTurnstileState==='success'){
+    registerBtn.disabled=usernameTaken||emailTaken;
+    registerLabel.textContent='Daftar';
+  }else if(registerTurnstileState==='error'){
+    registerBtn.disabled=false;
+    registerLabel.textContent='Coba Lagi';
+  }else{
+    registerBtn.disabled=true;
+    registerLabel.textContent='Menunggu verifikasi…';
+  }
+}
+
+/* Cek ketersediaan username dan email saat mengetik, supaya umat
+   tidak perlu menekan Daftar dulu untuk tahu sudah dipakai. */
+var usernameTaken=false,emailTaken=false;
+var availabilitySeq={username:0,email:0};
+var availabilityTimers={};
+function setAvailabilityStatus(id,state,msg){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.className='availability-status'+(state?' '+state:'');
+  el.textContent=msg||'';
+}
+function scheduleAvailabilityCheck(field,value){
+  clearTimeout(availabilityTimers[field]);
+  availabilityTimers[field]=setTimeout(function(){checkAvailability(field,value);},500);
+}
+function checkAvailability(field,value){
+  var seq=++availabilitySeq[field];
+  var payload={};
+  payload[field]=value;
+  fetch('/admin/api/check-availability.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(function(r){return r.json();}).then(function(json){
+    if(seq!==availabilitySeq[field])return;
+    var info=json&&json.data&&json.data[field];
+    if(!info||!info.valid)return;
+    if(field==='username'){
+      usernameTaken=!info.available;
+      setAvailabilityStatus('usernameStatus',info.available?'ok':'taken',
+        info.available?'✓ Username tersedia':'✗ Username sudah dipakai, pilih yang lain.');
+    }else{
+      emailTaken=!info.available;
+      setAvailabilityStatus('emailStatus',info.available?'ok':'taken',
+        info.available?'✓ Email tersedia':'✗ Email sudah terdaftar, silakan login.');
+    }
+    updateRegisterButton();
+  }).catch(function(){/* diamkan, server tetap memeriksa saat daftar */});
 }
 function renderRegisterTurnstile(){
   if(!document.getElementById('turnstileBox'))return;
